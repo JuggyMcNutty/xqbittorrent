@@ -28,7 +28,8 @@ This builds GCC 15, binutils and newlib for `powerpc-xsdk-elf` into `~/xsdk-gcc`
 scripts/build-xex.sh            # -> build-xsdk/xqbittorrent.xex
 ```
 
-This also builds `xqb-console-test.xex` (engine checks) and `xqb-soak.xex` (load test); see
+This also builds `xqb-hello.xex`, `xqb-console-test.xex` (engine checks), `xqb-bench.xex` (timings) and
+`xqb-soak.xex` (load test); see
 [CONSOLE_TESTING.md](CONSOLE_TESTING.md). `scripts/package.sh` makes the release zip: the `.xex`, `webui/`
 and `cacert.pem`, which must sit together. Copy that folder to the console, for example over FTP to
 `hdd:\Apps\xqbittorrent\`, and launch it from the dashboard. The log is written beside it as `xqbittorrent.log`.
@@ -44,7 +45,7 @@ The host build has the same app headless (`build-host/xqbittorrent`, like qbitto
 
 | | |
 |---|---|
-| `xqb_unit_tests`, `xqb_unit_tests_xsdk_reactor` | unit tests; the second runs Asio and libtorrent on the console's reactor (poll-backed select, loopback interrupter) |
+| `xqb_unit_tests`, `xqb_unit_tests_xsdk_reactor`, `xqb_unit_tests_fd` | unit tests; the second runs Asio and libtorrent on the console's reactor (poll-backed select in chunks of 8, loopback interrupter), the third libtorrent's storage on the console's open-file cache |
 | `xqb-peer` | the Session as a command-line peer (create / get / seed) |
 | `xqb-ui-shots` | the console UI rendered in software and driven by a simulated gamepad, to PNGs |
 | `xqb-soak` | many torrents over loopback, memory watched, restarted from `BT_backup` |
@@ -66,7 +67,13 @@ wolfSSL 5.9.4, qrcodegen, pugixml, and two ports made for this project:
 - [boost-xenon](https://github.com/JuggyMcNutty/boost-xenon): Boost 1.90's headers with Boost.Asio on xsdk
   (poll-backed select reactor, loopback-socket interrupter, no signals or pipes)
 - [libtorrent-xenon](https://github.com/JuggyMcNutty/libtorrent-xenon): libtorrent 2.0.16 on xsdk (64-bit files through
-  the kernel, getentropy, no mmap, a default route on eth0, TLS through wolfSSL's OpenSSL layer)
+  the kernel, an open-file cache, getentropy, no mmap, a default route on eth0, listening on 0.0.0.0 only, TLS through
+  wolfSSL's OpenSSL layer)
+
+Both forks are submodules on their `xenon` branches. A change to one is committed and pushed there first, then the
+submodule pointer here (`git add third_party/<fork>`).
 
 `src/compat` fills the POSIX gaps they need on xsdk (`sys/ioctl.h`, `sys/uio.h`, `sendmsg`/`recvmsg`, `getnameinfo`,
-IPv6 types, ...).
+`inet_pton`/`inet_ntop` for IPv6 text, IPv6 types, ...). Its headers shadow xsdk's (`#include_next`): after adding a
+new one, reconfigure and rebuild from clean (`cmake --build build-xsdk --target clean`), or objects built before keep
+xsdk's.

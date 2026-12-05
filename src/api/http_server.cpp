@@ -13,7 +13,7 @@ namespace {
 
 constexpr size_t kMaxHeader = 64 * 1024;
 constexpr size_t kMaxBody = 16 * 1024 * 1024;
-constexpr int kIdleTimeoutMs = 120000; // longer than /rest/events' 60 s poll
+constexpr int kIdleTimeoutMs = 120000; // idle keep-alive connections close after 2 minutes
 
 std::string lower(std::string s)
 {

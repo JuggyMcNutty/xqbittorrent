@@ -149,9 +149,11 @@ Title ID `0x58514254` ("XQBT"); data in `hdd:\xqbittorrent\`; default downloads 
 - Memory (512 MB, shared GPU) with many torrents/peers — conservative defaults, soak tests.
 - wolfSSL's OpenSSL compat with Boost.Asio ssl + libtorrent — fall back to HTTP-only trackers if it stalls.
 
-## Status (2026-12-05)
-All steps are built and verified on the host and in CI (unit tests on both reactors, interop and power-loss recovery
-against stock qbittorrent-nox 5.3.1, the API compared call by call, the stock WebUI in Chromium, the console UI driven
-by a simulated gamepad, soak). **Hardware runs are pending** — the console (192.168.1.118) wasn't reachable over XBDM:
-`xqb-hello.xex` (step 4), `xqb-console-test.xex` (Asio, libtorrent 64 MB + 3 GB over loopback, wolfCrypt, TLS, a LAN
-download; steps 5–8), `xqb-soak.xex`, and `xqbittorrent.xex` itself. The checklist is in docs/CONSOLE_TESTING.md.
+## Status (2026-12-05, end of day)
+All 16 steps are done on the host and in CI. On hardware (JTAG Jasper, 192.168.1.118, over XBDM): the hello title,
+and every engine check (Asio, libtorrent 64 MB and 2.3 GB with a file past 2 GiB, wolfCrypt, TLS, HTTPS) pass, after
+the fixes listed in RELEASE_NOTES.md. Not yet run on hardware: the app (`xqbittorrent.xex`: UI on a TV, WebUI from a
+PC), a download from real peers (LAN seeder, public magnet), LSD (multicast), `xqb-soak.xex`. Loopback transfers run
+at ~3 MB/s although disk, hashing and sockets each measure far faster (`xqb-bench.xex`): not yet explained.
+docs/CONSOLE_TESTING.md has the checklist and the lessons; v0.1.0 doesn't run on hardware, v0.1.1 should follow the
+app's first hardware run.

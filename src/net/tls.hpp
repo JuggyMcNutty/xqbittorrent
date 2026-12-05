@@ -28,9 +28,9 @@ struct TlsOptions {
 	enum class Role { client, server } role = Role::client;
 	// The lowest version allowed: 12 by default.
 	int min_version = 12;
-	// ALPN protocols to offer (client) or accept (server); empty for none. BEP uses "bep/1.0".
+	// ALPN protocols to offer (client) or accept (server); empty for none.
 	std::vector<std::string> alpn;
-	// Present our certificate (BEP and relays do, both ways).
+	// Present our certificate (the WebUI's HTTPS server does).
 	const Identity *identity = nullptr;
 	// Require a peer certificate (unused by HTTPS servers and clients here).
 	bool require_peer_cert = false;

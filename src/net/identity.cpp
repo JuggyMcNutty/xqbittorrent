@@ -216,7 +216,7 @@ std::optional<Identity> Identity::from_pem(const std::string &cert_pem, const st
 	if (!cert)
 		return std::nullopt;
 	// Keep the PKCS#8 wrapper (PRIVATEKEY_TYPE would strip it to the bare key, which the TLS loader can't type).
-	// Syncthing writes Ed25519 keys as PKCS#8 "PRIVATE KEY", and older ECDSA ones as "EC PRIVATE KEY".
+	// Keys come as PKCS#8 "PRIVATE KEY" (Ed25519 and newer ECDSA) or as SEC1 "EC PRIVATE KEY".
 	auto key = key_pem.find("BEGIN PRIVATE KEY") != std::string::npos
 		? from_pem_text(key_pem, PKCS8_PRIVATEKEY_TYPE, error)
 		: from_pem_text(key_pem, ECC_PRIVATEKEY_TYPE, error);

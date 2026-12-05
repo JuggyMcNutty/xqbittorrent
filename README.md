@@ -11,21 +11,26 @@ controller-friendly console UI and qBittorrent's own WebUI served from the conso
 
 ## Status
 
-**Alpha, not yet run on hardware.** Everything is built for the console and tested on the Linux host, including the
-console's own networking code paths, against stock qBittorrent in CI. The console titles still have to be run on a
-JTAG/RGH console ([docs/CONSOLE_TESTING.md](docs/CONSOLE_TESTING.md)). See [docs/COMPAT.md](docs/COMPAT.md) for what
-matches qBittorrent.
+**Alpha.** The engine runs on a real console: on a JTAG Jasper (kernel 17559), libtorrent seeds and downloads over
+loopback to the internal HDD (a 2.3 GB torrent with one file past 2 GiB, byte for byte), and TLS reaches HTTPS
+trackers with verified certificates. The app itself (controller UI, WebUI) and downloads from real peers haven't been
+run on hardware yet. Everything is also tested on Linux in CI against stock qBittorrent.
+[docs/CONSOLE_TESTING.md](docs/CONSOLE_TESTING.md) has the hardware results and what's left; [docs/COMPAT.md](docs/COMPAT.md)
+what matches qBittorrent.
+
+> **Use `main`, not v0.1.0, on a console.** v0.1.0 was released before the first hardware run and crashes at start
+> there (fixed since: see RELEASE_NOTES.md). A v0.1.1 release is due once the app has run on hardware.
 
 | Area | State |
 |---|---|
-| Boost.Asio and libtorrent 2.0 on xsdk ([boost-xenon](https://github.com/JuggyMcNutty/boost-xenon), [libtorrent-xenon](https://github.com/JuggyMcNutty/libtorrent-xenon)) | built for the console; console reactor tested on the host |
+| Boost.Asio and libtorrent 2.0 on xsdk ([boost-xenon](https://github.com/JuggyMcNutty/boost-xenon), [libtorrent-xenon](https://github.com/JuggyMcNutty/libtorrent-xenon)) | **on hardware:** Asio (90 clients), libtorrent 64 MB and 2.3 GB over loopback, wolfCrypt, TLS + HTTPS |
 | Downloading/seeding with stock qBittorrent 5.3.1, both directions, FATX names | CI (`tests/interop/run.py`) |
 | qBittorrent's model: states, BT_backup, categories, tags, queueing, limits, share limits, watched folders | done; unit tests |
 | RSS with qBittorrent's auto-download rules; torrent creator | done; unit tests |
 | Stock WebUI + API v2 (0 differences from stock qbittorrent-nox, call by call) | CI (`api_check.py`, `gui_check.py` in Chromium) |
 | Recovery after power loss (SIGKILL mid-download, three times) | CI (`crash_check.py`) |
-| Controller UI at 720p | done; rendered and driven by a simulated gamepad in CI |
-| On a real console | pending |
+| Controller UI at 720p | done; rendered and driven by a simulated gamepad in CI; not yet seen on a TV |
+| On a real console | engine checks pass; the app, real peers, soak and speed still to do ([list](docs/CONSOLE_TESTING.md)) |
 
 ## Goals for v1
 
@@ -65,6 +70,8 @@ The core is portable and also builds on Linux, where the unit and interop tests 
 - **No search plugins** (they are Python upstream).
 - **Limits:** 150 connections (XAM gives 232 sockets), a small file pool (xsdk has 32 descriptors), and libtorrent's
   buffers kept small for 512 MB of memory shared with the GPU.
+- **Speed:** so far measured only over loopback on one console (seed and download in the same title): about 3 MB/s.
+  A download from a real peer should be faster; that's still to measure.
 
 ## Building
 
@@ -87,6 +94,10 @@ src/ui/        console UI
 src/compat/    POSIX gaps filled for Boost.Asio and libtorrent on xsdk
 src/platform/  xsdk (console) and posix (host) backends
 assets/webui/  qBittorrent's WebUI, unmodified
+tests/unit/    host unit tests      tests/interop/  against stock qbittorrent-nox      tests/console/  console titles
+tests/checks/  checks shared by the unit tests and the console test title
+tools/         xbdm.py (run titles on a console), ui_shots, soak, xqb-peer
+results/       logs from console runs
 ```
 
 ## Licence

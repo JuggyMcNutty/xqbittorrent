@@ -10,7 +10,7 @@ lists what matches, what differs and why. "Checked" means a test in this reposit
 | Downloading and seeding with stock qBittorrent, both directions | Same engine (libtorrent 2.0) | `tests/interop/run.py` (CI) |
 | v1, v2 and hybrid torrents; magnet links; bare info hashes | Yes | `torrents/add` in `tests/interop/api_check.py` |
 | DHT, PeX, trackers (HTTP, HTTPS, UDP), web seeds | Yes | HTTPS: `tls_https_get_real_tracker` |
-| Local peer discovery | Host yes; console unverified (needs multicast, which XAM may not deliver) | — |
+| Local peer discovery | Host yes; console unverified (needs multicast, which XAM may not deliver). Its start-up no longer crashes the console (IPv6 text parsing, `src/compat/inet.c`) | — |
 | uTP, encryption (prefer / require / off), proxies (HTTP, SOCKS4/5) | Yes, from the preferences | — |
 | UPnP / NAT-PMP port forwarding | Yes | — |
 | SSL torrents | Built in (wolfSSL), untested | — |
@@ -64,7 +64,10 @@ options. Both run in CI.
 | exFAT (USB, or a reformatted HDD through xsdk's plugin) | 255 characters | No limit |
 
 libtorrent reads and writes through the kernel's 64-bit file calls (newlib's `off_t` is 32 bits on xsdk), so files past
-2 GB work; `xqb-console-test.xex` downloads a 3 GB torrent over loopback to check it.
+2 GB work: on hardware, `xqb-console-test.xex` downloaded a 2.3 GB torrent whose second file is 2.24 GiB, byte for
+byte. Files stay open between reads and writes (libtorrent-xenon's open-file cache, `file_pool_size`, 8 by default):
+on FATX, reopening a big file and seeking far into it costs 24–48 ms past 1 GB, which made large torrents 20 times
+slower. Cached files are closed before a move, rename or delete, which the console can't do to an open file.
 
 ## Limits on the console
 
@@ -74,9 +77,11 @@ libtorrent reads and writes through the kernel's 64-bit file calls (newlib's `of
 - **Memory:** 512 MB shared with the GPU. Defaults keep libtorrent's buffers small (2 MB disk queue, 1000-entry alert
   queue and peer lists), and adding a torrent is refused under 48 MB free. The host soak (150 torrents) peaks at about
   115 MB; the console's own figure comes from `xqb-soak.xex`.
-- **Performance:** the console's network is 100 Mbit/s; hashing and disk speed on hardware are still to be measured.
+- **Performance** (`xqb-bench.xex`, Jasper): SHA-1 135 MB/s (the kernel's `XeCryptSha` 155), SHA-256 41 MB/s, HDD
+  75 MB/s sequential write and 145 MB/s read, loopback TCP 102 MB/s. A loopback transfer (seed and download in one
+  title) runs at about 3 MB/s, well below all of these: why is still open. The network is 100 Mbit/s.
 
 ## What still needs a console
 
-See [CONSOLE_TESTING.md](CONSOLE_TESTING.md): the console builds pass all their host-equivalent tests, but the titles
-haven't run on hardware yet.
+See [CONSOLE_TESTING.md](CONSOLE_TESTING.md): the engine checks pass on hardware; the app itself, downloads from real
+peers, local peer discovery, the soak and the speed are still to do.

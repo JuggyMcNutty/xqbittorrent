@@ -66,7 +66,7 @@ struct Response {
 using Handler = std::function<Response(const Request &)>;
 
 // A small threaded HTTP/1.1 server (keep-alive, Content-Length bodies, optionally TLS). One thread per connection,
-// up to max_connections; the GUI holds a few (one long-polling /rest/events).
+// up to max_connections; the WebUI keeps a few open (keep-alive, sync/maindata polling).
 class Server {
 public:
 	Server(Handler handler, int max_connections = 16) : handler_(std::move(handler)), max_conns_(max_connections) {}

@@ -20,7 +20,7 @@ struct HttpResponse {
 		auto it = headers.find(name);
 		return it == headers.end() ? "" : it->second;
 	}
-	// The server's certificate (DER) for https, to check a pinned device ID.
+	// The server's certificate (DER), for https.
 	std::vector<uint8_t> peer_cert;
 };
 
@@ -29,7 +29,7 @@ struct HttpRequest {
 	std::string url; // http:// or https://
 	std::map<std::string, std::string> headers;
 	std::string body;
-	// https: verify against these roots (empty = don't verify, e.g. when a device ID is pinned instead).
+	// https: verify against these roots (empty = don't verify).
 	std::string ca_pem;
 	// https: present this client certificate (global discovery announces do).
 	const Identity *client_identity = nullptr;

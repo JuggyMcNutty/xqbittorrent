@@ -1,11 +1,25 @@
+# Unreleased (on `main`)
+
+Fixes from the first runs on a console (JTAG Jasper, kernel 17559). **v0.1.0 doesn't work on hardware:** it crashes at
+start (libtorrent's local peer discovery parses an IPv6 address, which xsdk's `inet_pton` refused). On `main`:
+
+- IPv6 address text parsed and printed (`src/compat/inet.c`); the crash is gone
+- titles ask XAM for 200 TCP + 32 UDP sockets (they got the default 32)
+- Boost.Asio waits on more than 64 sockets (XAM's select's limit) in chunks
+- libtorrent listens on 0.0.0.0 (XAM binds no single address)
+- incoming data no longer lost after handshakes (XAM's `MSG_PEEK` consumes data; FIONREAD answers 0)
+- large files 20 times faster: libtorrent keeps files open (reopening a big FATX file and seeking far costs 24-48 ms)
+
+With these, the engine checks pass on hardware: a 2.3 GB torrent with a file past 2 GiB over loopback, wolfCrypt,
+TLS and HTTPS. The app itself hasn't run on hardware yet.
+
 # xqbittorrent v0.1.0 (alpha)
 
 The first build of xqbittorrent: qBittorrent for the Xbox 360, as a native `.xex` for RGH/JTAG consoles, on the same
 engine as qBittorrent (libtorrent 2.0) with qBittorrent's own WebUI and a controller UI for the TV.
 
-> **Not yet run on a console.** This release is built for the console and tested on Linux in CI, including the
-> console's own networking and file code paths, against stock qBittorrent 5.3.1. Please report what happens on yours
-> (the log is `xqbittorrent.log` beside the `.xex`). `xqb-console-test.xex` in the zip checks the engine on hardware.
+> **Doesn't run on a console:** this release was made before any hardware run, and crashes at start there. Use
+> `main` (above) until v0.1.1.
 
 **Install:** unzip `xqbittorrent-v0.1.0.zip`, copy the `xqbittorrent` folder to the console, and launch
 `xqbittorrent.xex`. START > About shows the WebUI's address and its temporary password.
