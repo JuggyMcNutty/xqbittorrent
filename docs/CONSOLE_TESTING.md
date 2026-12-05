@@ -21,15 +21,25 @@ Real hardware decides; Xenia Canary is for crash and UI smoke tests.
 Copy `cacert.pem` beside the `.xex` for check 3. `skip-big.txt` skips the 3 GB transfer, `skip-wolfcrypt.txt` the
 wolfCrypt suite.
 
-## Pending on hardware
+## Results on hardware (JTAG Jasper, kernel 17559, 2026-12-05)
 
-These were built and pass on the host (both reactors), but haven't run on a console yet:
+Logs in `results/2026-12-05-console/`.
 
-- [ ] `xqb-hello.xex` shows the splash and a cleared screen (Phase 0)
-- [ ] `xqb-console-test.xex` checks 1–3 pass; record MB/s and free memory from check 2
+- [x] `xqb-hello.xex`: 720p, first frame correct
+- [x] `xqb-console-test.xex`: Asio (90 loopback clients), libtorrent 64 MB (2.8 MB/s) and 2.3 GB with one file past
+      2 GiB (3.1 MB/s), both compared byte for byte; wolfCrypt's suite (101 s); TLS loopback and a verified HTTPS GET
+- [x] `xqb-bench.xex`: SHA-1 135 MB/s (kernel 155), SHA-256 41 MB/s, HDD 75 MB/s write / 145 MB/s read, loopback TCP
+      102 MB/s. On FATX, opening a big file and seeking far costs 24-48 ms past 1 GB, hence libtorrent-xenon's
+      open-file cache (the 2.3 GB transfer went from 0.16 to 3.1 MB/s)
 - [ ] check 4 against a PC seeding on the LAN, then a public magnet (DHT)
-- [ ] LSD: whether XAM delivers multicast (239.192.152.143:6771); if not, LSD stays off on the console
-- [ ] tune `src/core/engine_settings.cpp` from the measured numbers
+- [ ] LSD: whether XAM delivers multicast (239.192.152.143:6771)
+- [ ] `xqb-soak.xex`
+- [ ] `xqbittorrent.xex`: the controller UI, and the WebUI from a PC browser
+- [ ] why loopback transfers top out near 3 MB/s when disk, hashing and sockets are each far faster
+
+Fixed on hardware: IPv6 text parsing (LSD crashed at start), the title's socket limits (it got XAM's default 32),
+`poll` over more than 64 sockets (XAM's select's limit), listening on 0.0.0.0 only, FIONREAD (XAM's MSG_PEEK
+consumes the data), the open-file cache.
 
 ## Running over XBDM (JTAG/RGH with the debug monitor)
 

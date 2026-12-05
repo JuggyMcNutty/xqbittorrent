@@ -1,0 +1,25 @@
+log: game:\xqb-console-test.log
+log: named after \Device\Harddisk0\Partition1\Apps\xqbt-test\xqb-console-test.xex
+log: no net_log.txt beside the .xex, so not over the network
+xqb-console-test: xqbittorrent v0.1.0
+display: 1280x720 scaled to the 1920x1080 output
+display: the line counter reached 720 after 28425 us
+PASS: asio: 90 loopback echo clients, timers, posts (echoed 90/90, posted 50/50, 16867 ms)
+unlink: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-test\loop\seed\payload) failed: 0xC0000043
+unlink: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-test\loop\leech\payload) failed: 0xC0000043
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-test\loop\leech\payload\a.bin) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-test\loop\leech\payload\b.bin) failed: 0xC0000034
+unlink: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-test\loop\seed\payload) failed: 0xC0000043
+PASS: libtorrent: 64 MB over loopback to hdd: (67113185 bytes in 23.8 s (2.8 MB/s), 15 MB used, 446 MB free)
+open: NtCreateFile(game:\skip-big.txt) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-test\big\seed) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-test\big\leech) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-test\big\leech\payload\b.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-test\big\leech\payload\a.bin) failed: 0xC0000034
+unlink: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-test\big\seed\payload) failed: 0xC0000043
+PASS: libtorrent: 2.3 GB over loopback to hdd:, one file past 2 GiB (2469400801 bytes in 792.8 s (3.1 MB/s), 15 MB used, 446 MB free)
+PASS: tls: loopback handshake and echo (TLSv1.3 TLS_AES_256_GCM_SHA384, 22 ms)
+PASS: tls: HTTPS GET, chain and name verified (torrent.ubuntu.com TLSv1.2 TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, "HTTP/1.1 200 OK", 552 ms)
+open: NtCreateFile(game:\seed.txt) failed: 0xC0000034
+checks: 5 passed, 0 failed
+exit: status 0

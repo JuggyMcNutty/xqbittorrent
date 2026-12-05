@@ -1,0 +1,10 @@
+log: game:\xqb-hello.log
+log: named after \Device\Harddisk0\Partition1\Apps\xqbt-test\xqb-hello.xex
+log: no net_log.txt beside the .xex, so not over the network
+xqb-hello: press Back to end
+display: 1280x720 scaled to the 1920x1080 output
+display: the line counter reached 720 after 18523 us
+display: 1280x720 scaled to the 1920x1080 output
+display: the line counter reached 720 after 19455 us
+xqb-hello: the display is 1280x720
+PASS: xqb-hello: the first resolved frame holds the clear colour
