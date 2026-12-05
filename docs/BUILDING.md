@@ -28,11 +28,45 @@ This builds GCC 15, binutils and newlib for `powerpc-xsdk-elf` into `~/xsdk-gcc`
 scripts/build-xex.sh            # -> build-xsdk/xqbittorrent.xex
 ```
 
-Copy `xqbittorrent.xex` to the console, for example over FTP to `hdd:\Apps\xqbittorrent\`, and launch it from the
-dashboard. The log is written beside it as `xqbittorrent.log`.
+This also builds `xqb-console-test.xex` (engine checks) and `xqb-soak.xex` (load test); see
+[CONSOLE_TESTING.md](CONSOLE_TESTING.md). `scripts/package.sh` makes the release zip: the `.xex`, `webui/`
+and `cacert.pem`, which must sit together. Copy that folder to the console, for example over FTP to
+`hdd:\Apps\xqbittorrent\`, and launch it from the dashboard. The log is written beside it as `xqbittorrent.log`.
 
 ## 4. Host build and tests
 
 ```sh
 scripts/build-host.sh           # configures build-host/, builds, runs ctest
 ```
+
+The host build has the same app headless (`build-host/xqbittorrent`, like qbittorrent-nox; data in
+`$XQBITTORRENT_HOME`) and the tools the tests use:
+
+| | |
+|---|---|
+| `xqb_unit_tests`, `xqb_unit_tests_xsdk_reactor` | unit tests; the second runs Asio and libtorrent on the console's reactor (poll-backed select, loopback interrupter) |
+| `xqb-peer` | the Session as a command-line peer (create / get / seed) |
+| `xqb-ui-shots` | the console UI rendered in software and driven by a simulated gamepad, to PNGs |
+| `xqb-soak` | many torrents over loopback, memory watched, restarted from `BT_backup` |
+
+The interop tests need a stock `qbittorrent-nox` (CI downloads the static build of qBittorrent 5.3.1):
+
+```sh
+tests/interop/run.py --qbt qbittorrent-nox --xqb build-host/xqb-peer
+tests/interop/api_check.py --qbt qbittorrent-nox --xqb build-host/xqbittorrent
+tests/interop/crash_check.py --qbt qbittorrent-nox --xqb build-host/xqbittorrent
+tests/interop/gui_check.py --xqb build-host/xqbittorrent        # needs Playwright and Chromium
+```
+
+## Dependencies
+
+Submodules: [xsdk](https://github.com/xenosworks/xsdk), [imgui-xenon](https://github.com/xenosworks/imgui-xenon),
+wolfSSL 5.9.4, qrcodegen, pugixml, and two ports made for this project:
+
+- [boost-xenon](https://github.com/JuggyMcNutty/boost-xenon): Boost 1.90's headers with Boost.Asio on xsdk
+  (poll-backed select reactor, loopback-socket interrupter, no signals or pipes)
+- [libtorrent-xenon](https://github.com/JuggyMcNutty/libtorrent-xenon): libtorrent 2.0.16 on xsdk (64-bit files through
+  the kernel, getentropy, no mmap, a default route on eth0, TLS through wolfSSL's OpenSSL layer)
+
+`src/compat` fills the POSIX gaps they need on xsdk (`sys/ioctl.h`, `sys/uio.h`, `sendmsg`/`recvmsg`, `getnameinfo`,
+IPv6 types, ...).

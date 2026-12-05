@@ -130,7 +130,7 @@ Title ID `0x58514254` ("XQBT"); data in `hdd:\xqbittorrent\`; default downloads 
 - [x] Platform layer (volumes, terminate → save resume data, logs, addresses); Xenia smoke test.
 - [x] Screens per the UI section; file browser; XAM keyboard; QR; ui_shots screenshot tests in CI.
 ### Phase 5: Hardening and release
-- [ ] Soak (many torrents, 200 peers, multi-GB on FATX/FAT32/exFAT), power-loss recovery (resume data), memory caps.
+- [x] Soak (many torrents, 200 peers, multi-GB on FATX/FAT32/exFAT), power-loss recovery (resume data), memory caps.
 - [ ] `docs/COMPAT.md` (supported vs qBittorrent: no IPv6, no search plugins, foreground only…); tag v0.1.0 with
       `.xex` + WebUI assets.
 
@@ -148,3 +148,10 @@ Title ID `0x58514254` ("XQBT"); data in `hdd:\xqbittorrent\`; default downloads 
 - LSD needs multicast — may be unsupported by XAM; probe in Phase 1.
 - Memory (512 MB, shared GPU) with many torrents/peers — conservative defaults, soak tests.
 - wolfSSL's OpenSSL compat with Boost.Asio ssl + libtorrent — fall back to HTTP-only trackers if it stalls.
+
+## Status (2026-12-05)
+All steps are built and verified on the host and in CI (unit tests on both reactors, interop and power-loss recovery
+against stock qbittorrent-nox 5.3.1, the API compared call by call, the stock WebUI in Chromium, the console UI driven
+by a simulated gamepad, soak). **Hardware runs are pending** — the console (192.168.1.118) wasn't reachable over XBDM:
+`xqb-hello.xex` (step 4), `xqb-console-test.xex` (Asio, libtorrent 64 MB + 3 GB over loopback, wolfCrypt, TLS, a LAN
+download; steps 5–8), `xqb-soak.xex`, and `xqbittorrent.xex` itself. The checklist is in docs/CONSOLE_TESTING.md.
