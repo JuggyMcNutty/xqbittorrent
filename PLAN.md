@@ -122,7 +122,7 @@ Title ID `0x58514254` ("XQBT"); data in `hdd:\xqbittorrent\`; default downloads 
 ### Phase 2: App layer (host-first)
 - [x] Session, resume data, preferences, categories/tags, queueing/limits, watch folders, fs rules (FATX renames).
 - [x] RSS + auto-downloader (pugixml), torrent creator.
-- [ ] Unit tests (fs name shortening, rule matching, maindata diff) + docker interop vs stock qbittorrent-nox.
+- [x] Unit tests (fs name shortening, rule matching, maindata diff) + docker interop vs stock qbittorrent-nox.
 ### Phase 3: WebUI + API v2
 - [ ] HTTP server from xsyncthing, auth/SID, `sync/maindata`, then endpoint by endpoint; stock WebUI works in a browser
       against the host build; API conformance test against recorded qbittorrent-nox responses.

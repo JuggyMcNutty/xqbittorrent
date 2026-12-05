@@ -79,6 +79,11 @@ if(XSDK)
 endif()
 
 if(NOT XSDK)
+	# Host tools: the Session as a command-line peer, for interop tests (tests/interop).
+	add_executable(xqb-peer tools/xqb_peer.cpp)
+	target_link_libraries(xqb-peer PRIVATE xqb_platform xqb_core xqb_platform)
+	target_compile_options(xqb-peer PRIVATE ${XQB_WARNINGS})
+
 	include(CTest)
 	if(BUILD_TESTING)
 		add_subdirectory(tests/unit)
