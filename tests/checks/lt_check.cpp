@@ -40,7 +40,8 @@ lt::settings_pack quiet_settings(const std::string &listen)
 	p.set_bool(lt::settings_pack::enable_natpmp, false);
 	p.set_bool(lt::settings_pack::allow_multiple_connections_per_ip, true);
 	p.set_int(lt::settings_pack::alert_mask, lt::alert_category::error | lt::alert_category::status |
-			lt::alert_category::connect | lt::alert_category::peer | lt::alert_category::storage);
+			lt::alert_category::connect | lt::alert_category::peer | lt::alert_category::storage |
+			lt::alert_category::peer_log);
 	// uTP over loopback adds nothing to this check; TCP is what the console's reactor is tested with.
 	p.set_bool(lt::settings_pack::enable_outgoing_utp, false);
 	p.set_bool(lt::settings_pack::enable_incoming_utp, false);
@@ -87,11 +88,10 @@ void collect(lt::session &s, const char *who)
 {
 	std::vector<lt::alert *> alerts;
 	s.pop_alerts(&alerts);
-	for (auto *a : alerts) {
-		g_alert_log.push_back(std::string(who) + ": " + a->message());
-		if (g_alert_log.size() > 60)
-			g_alert_log.erase(g_alert_log.begin());
-	}
+	// The first 120: a stalled transfer goes wrong at the start (handshake, bitfield, interest).
+	for (auto *a : alerts)
+		if (g_alert_log.size() < 120)
+			g_alert_log.push_back(std::string(who) + ": " + a->message());
 }
 
 std::string first_error(lt::session &s)

@@ -152,29 +152,12 @@ int ioctl(int fd, unsigned long request, ...)
 		const int on = *(const int *)argument != 0;
 		return fcntl(fd, F_SETFL, on ? flags | O_NONBLOCK : flags & ~O_NONBLOCK);
 	}
-	case FIONREAD: {
-		// Peek as much as is there without blocking; XAM's socket handle isn't reachable from here.
-		const int flags = fcntl(fd, F_GETFL, 0);
-		if (flags < 0)
-			return -1;
-		if (!(flags & O_NONBLOCK))
-			fcntl(fd, F_SETFL, flags | O_NONBLOCK);
-		static char peek[65536];
-		static int peek_lock;
-		while (__atomic_exchange_n(&peek_lock, 1, __ATOMIC_ACQUIRE))
-			;
-		const ssize_t n = recv(fd, peek, sizeof peek, MSG_PEEK);
-		const int saved = errno;
-		__atomic_store_n(&peek_lock, 0, __ATOMIC_RELEASE);
-		if (!(flags & O_NONBLOCK))
-			fcntl(fd, F_SETFL, flags);
-		if (n < 0 && saved != EAGAIN && saved != EWOULDBLOCK) {
-			errno = saved;
-			return -1;
-		}
-		*(int *)argument = n > 0 ? (int)n : 0;
+	case FIONREAD:
+		// Always 0. Peeking (recv with MSG_PEEK) would count the bytes, but XAM's peek consumes them: on the console
+		// libtorrent's peers lost their handshakes' tails that way and never exchanged a block. Callers use the count
+		// as a hint (libtorrent to grow its buffer and read on at once); with 0 they read asynchronously as usual.
+		*(int *)argument = 0;
 		return 0;
-	}
 	default:
 		errno = ENOTTY;
 		return -1;
