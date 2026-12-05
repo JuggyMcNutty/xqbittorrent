@@ -1,5 +1,5 @@
 # Host unit tests: a minimal self-contained runner, so tests need no third-party framework.
-add_executable(xqb_unit_tests main.cpp test_version.cpp test_asio.cpp)
+add_executable(xqb_unit_tests main.cpp test_version.cpp test_asio.cpp test_libtorrent.cpp)
 target_link_libraries(xqb_unit_tests PRIVATE xqb_checks xqb_platform xqb_core xqb_platform)
 target_compile_options(xqb_unit_tests PRIVATE ${XQB_WARNINGS})
 add_test(NAME unit COMMAND xqb_unit_tests)
@@ -12,3 +12,16 @@ target_compile_definitions(xqb_boost_asio_xsdk_reactor PUBLIC BOOST_ASIO_XSDK_RE
 add_executable(xqb_unit_tests_xsdk_reactor main.cpp test_asio.cpp)
 target_link_libraries(xqb_unit_tests_xsdk_reactor PRIVATE xqb_boost_asio_xsdk_reactor)
 add_test(NAME asio_xsdk_reactor COMMAND xqb_unit_tests_xsdk_reactor)
+
+# libtorrent on the console's reactor too (its own copy of libtorrent, built with BOOST_ASIO_XSDK_REACTOR_ON_HOST).
+add_library(xqb_libtorrent_xsdk_reactor STATIC $<TARGET_PROPERTY:xqb_libtorrent,SOURCES>
+	${CMAKE_SOURCE_DIR}/tests/checks/lt_check.cpp)
+target_include_directories(xqb_libtorrent_xsdk_reactor SYSTEM PUBLIC ${CMAKE_SOURCE_DIR}/third_party/libtorrent/include)
+target_include_directories(xqb_libtorrent_xsdk_reactor PRIVATE ${CMAKE_SOURCE_DIR}/third_party/libtorrent/deps/try_signal
+	${CMAKE_SOURCE_DIR}/third_party/libtorrent/src)
+target_compile_definitions(xqb_libtorrent_xsdk_reactor PUBLIC $<TARGET_PROPERTY:xqb_libtorrent,INTERFACE_COMPILE_DEFINITIONS>
+	PRIVATE TORRENT_BUILDING_LIBRARY)
+target_compile_options(xqb_libtorrent_xsdk_reactor PRIVATE -w)
+target_link_libraries(xqb_libtorrent_xsdk_reactor PUBLIC xqb_boost_asio_xsdk_reactor)
+target_sources(xqb_unit_tests_xsdk_reactor PRIVATE test_libtorrent.cpp)
+target_link_libraries(xqb_unit_tests_xsdk_reactor PRIVATE xqb_libtorrent_xsdk_reactor)

@@ -3,13 +3,21 @@
 // shows its progress on screen and ends by itself.
 //
 //   1. Boost.Asio: 100 loopback echo connections, timers and cross-thread posts on the poll-backed reactor
-//   (later phases add libtorrent and wolfSSL checks here)
+//   2. libtorrent over loopback: 64 MB seeded by one session and downloaded by another, on the hard disk
+//      (hdd:/xqbt-test), compared byte for byte; then 3 GB, to cross the 2 GB and FAT32-adjacent offsets, unless
+//      skip-big.txt is beside the .xex
+//   3. if seed.txt is beside the .xex: its first line is a magnet link or a .torrent path (game:/...), the optional
+//      second line a peer "ip:port" (a PC seeding on the LAN). Downloads it to hdd:/xqbt-test/download with DHT, LSD
+//      and trackers on, for up to 10 minutes.
 #include <chrono>
 #include <format>
 #include <string>
 #include <thread>
 
+#include <fstream>
+
 #include "../checks/asio_check.hpp"
+#include "../checks/lt_check.hpp"
 #include "core/version.hpp"
 #include "platform/progress.hpp"
 #include "platform/xsdk/progress_screen.hpp"
@@ -36,6 +44,32 @@ void test_asio()
 	check("asio: 100 loopback echo clients, timers, posts (" + report + ")", ok);
 }
 
+void test_libtorrent()
+{
+	std::string report;
+	bool ok = xqb::checks::lt_loopback_transfer("hdd:/xqbt-test/loop", 64LL * 1024 * 1024 + 4321, &report);
+	check("libtorrent: 64 MB over loopback to hdd: (" + report + ")", ok);
+	if (!std::ifstream("game:/skip-big.txt")) {
+		xqb::progress::phase("libtorrent: 3 GB over loopback (several minutes)", 0, "checks");
+		ok = xqb::checks::lt_loopback_transfer("hdd:/xqbt-test/big", 3LL * 1024 * 1024 * 1024 + 4321, &report);
+		check("libtorrent: 3 GB over loopback to hdd: (" + report + ")", ok);
+	}
+}
+
+void test_download()
+{
+	std::ifstream in("game:/seed.txt");
+	if (!in)
+		return;
+	std::string torrent, peer;
+	std::getline(in, torrent);
+	std::getline(in, peer);
+	xqb::progress::phase("libtorrent: downloading seed.txt's torrent", 0, "checks");
+	std::string report;
+	const bool ok = xqb::checks::lt_download(torrent, "hdd:/xqbt-test/download", peer, 600, &report);
+	check("libtorrent: download from the LAN/internet (" + report + ")", ok);
+}
+
 } // namespace
 
 int main()
@@ -46,6 +80,9 @@ int main()
 	xqb::progress::start_screen();
 	xqb::progress::phase("Boost.Asio", 0, "checks");
 	test_asio();
+	xqb::progress::phase("libtorrent: 64 MB over loopback", 0, "checks");
+	test_libtorrent();
+	test_download();
 	xsdk_log_write("checks: %u passed, %u failed", (unsigned)passed, (unsigned)failed);
 	xqb::progress::note(std::format("{} passed, {} failed", passed, failed));
 	xqb::progress::finish(failed == 0);

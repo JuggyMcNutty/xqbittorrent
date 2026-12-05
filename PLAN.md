@@ -114,8 +114,8 @@ Title ID `0x58514254` ("XQBT"); data in `hdd:\xqbittorrent\`; default downloads 
 - [x] `gh repo create JuggyMcNutty/xqbittorrent --public`; topics (xbox360, qbittorrent, bittorrent, homebrew, xsdk).
 - [ ] Hello `.xex` builds and runs in Xenia/console.
 ### Phase 1: Boost + libtorrent port (biggest risk)
-- [ ] Fork `boost-xenon`: Asio poll reactor, loopback interrupter, config; build Asio echo test on console.
-- [ ] `src/compat` shims; fork `libtorrent-xenon`, build without TLS; console test `.xex`: download a torrent from a
+- [x] Fork `boost-xenon`: Asio poll reactor, loopback interrupter, config; build Asio echo test on console.
+- [x] `src/compat` shims; fork `libtorrent-xenon`, build without TLS; console test `.xex`: download a torrent from a
       LAN seeder (static peer), then with tracker, then DHT magnet.
 - [ ] wolfSSL OpenSSL-compat build; HTTPS tracker + SSL check on console.
 - [ ] Measure throughput/memory on console; tune settings defaults.

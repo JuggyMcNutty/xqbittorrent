@@ -25,6 +25,7 @@ endif()
 
 include(cmake/wolfssl.cmake)
 include(cmake/boost.cmake)
+include(cmake/libtorrent.cmake)
 
 # The portable core: no xsdk calls, builds on the host and the console alike.
 add_library(xqb_core STATIC
@@ -55,8 +56,8 @@ target_link_libraries(xqb_platform PUBLIC xqb_core)
 target_compile_options(xqb_platform PRIVATE ${XQB_WARNINGS})
 
 # The engine checks shared by the host unit tests and the console test title (tests/checks).
-add_library(xqb_checks STATIC tests/checks/asio_check.cpp)
-target_link_libraries(xqb_checks PUBLIC xqb_boost_asio)
+add_library(xqb_checks STATIC tests/checks/asio_check.cpp tests/checks/lt_check.cpp)
+target_link_libraries(xqb_checks PUBLIC xqb_libtorrent xqb_boost_asio)
 target_compile_options(xqb_checks PRIVATE ${XQB_WARNINGS})
 
 if(XSDK)
