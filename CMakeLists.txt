@@ -27,12 +27,19 @@ include(cmake/boost.cmake)
 include(cmake/wolfssl.cmake)
 include(cmake/libtorrent.cmake)
 
+# pugixml (third_party/pugixml, v1.16): RSS and Atom parsing.
+add_library(xqb_pugixml STATIC third_party/pugixml/src/pugixml.cpp)
+target_include_directories(xqb_pugixml SYSTEM PUBLIC third_party/pugixml/src)
+target_compile_options(xqb_pugixml PRIVATE -w)
+
 # The portable core: no xsdk calls, builds on the host and the console alike.
 add_library(xqb_core STATIC
 	src/api/http_server.cpp
+	src/core/creator.cpp
 	src/core/engine_settings.cpp
 	src/core/fs_rules.cpp
 	src/core/preferences.cpp
+	src/core/rss.cpp
 	src/core/session.cpp
 	src/core/sha256.cpp
 	src/core/version.cpp
@@ -47,7 +54,7 @@ target_include_directories(xqb_core PUBLIC src "${CMAKE_CURRENT_BINARY_DIR}/gene
 target_include_directories(xqb_core SYSTEM PUBLIC third_party/include)
 target_compile_options(xqb_core PRIVATE ${XQB_WARNINGS})
 target_compile_definitions(xqb_core PRIVATE XQB_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
-target_link_libraries(xqb_core PUBLIC xqb_libtorrent xqb_wolfssl)
+target_link_libraries(xqb_core PUBLIC xqb_libtorrent xqb_wolfssl xqb_pugixml)
 
 if(XSDK)
 	add_library(xqb_platform STATIC src/platform/xsdk/platform.cpp src/platform/xsdk/console.cpp

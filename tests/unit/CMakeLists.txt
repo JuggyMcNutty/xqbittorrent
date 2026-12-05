@@ -1,6 +1,6 @@
 # Host unit tests: a minimal self-contained runner, so tests need no third-party framework.
 add_executable(xqb_unit_tests main.cpp test_version.cpp test_asio.cpp test_libtorrent.cpp test_tls.cpp
-	test_fs_rules.cpp test_session.cpp)
+	test_fs_rules.cpp test_session.cpp test_rss.cpp)
 target_link_libraries(xqb_unit_tests PRIVATE xqb_checks xqb_platform xqb_core xqb_platform)
 target_compile_options(xqb_unit_tests PRIVATE ${XQB_WARNINGS})
 add_test(NAME unit COMMAND xqb_unit_tests)
