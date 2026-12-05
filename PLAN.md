@@ -127,8 +127,8 @@ Title ID `0x58514254` ("XQBT"); data in `hdd:\xqbittorrent\`; default downloads 
 - [x] HTTP server from xsyncthing, auth/SID, `sync/maindata`, then endpoint by endpoint; stock WebUI works in a browser
       against the host build; API conformance test against recorded qbittorrent-nox responses.
 ### Phase 4: Console platform + UI
-- [ ] Platform layer (volumes, terminate → save resume data, logs, addresses); Xenia smoke test.
-- [ ] Screens per the UI section; file browser; XAM keyboard; QR; ui_shots screenshot tests in CI.
+- [x] Platform layer (volumes, terminate → save resume data, logs, addresses); Xenia smoke test.
+- [x] Screens per the UI section; file browser; XAM keyboard; QR; ui_shots screenshot tests in CI.
 ### Phase 5: Hardening and release
 - [ ] Soak (many torrents, 200 peers, multi-GB on FATX/FAT32/exFAT), power-loss recovery (resume data), memory caps.
 - [ ] `docs/COMPAT.md` (supported vs qBittorrent: no IPv6, no search plugins, foreground only…); tag v0.1.0 with

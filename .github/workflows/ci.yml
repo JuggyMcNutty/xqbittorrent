@@ -55,6 +55,10 @@ jobs:
           chmod +x /tmp/x86_64-qbittorrent-nox
       - name: Interop, both directions
         run: tests/interop/run.py --qbt /tmp/x86_64-qbittorrent-nox --xqb build-host/xqb-peer --size 64
+      - name: Recovery after SIGKILL mid-download (three times)
+        run: tests/interop/crash_check.py --qbt /tmp/x86_64-qbittorrent-nox --xqb build-host/xqbittorrent --size 48
+      - name: Soak, 150 torrents over loopback with memory watched
+        run: build-host/xqb-soak /tmp/xqb-soak 150 4
       - name: Interop with FATX name rules
         run: tests/interop/run.py --qbt /tmp/x86_64-qbittorrent-nox --xqb build-host/xqb-peer --size 24 --fatx --work /tmp/xqb-interop-fatx
       - name: WebUI API v2 compared with stock qBittorrent's, call by call

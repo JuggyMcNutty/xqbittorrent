@@ -93,6 +93,11 @@ if(XSDK)
 	target_compile_options(xqbittorrent PRIVATE ${XQB_WARNINGS})
 	xsdk_add_xex(xqbittorrent TITLE_ID ${XQB_TITLE_ID} NAME "xqbittorrent" VERSION ${PROJECT_VERSION}.0)
 
+	add_executable(xqb-soak tests/console/soak_main.cpp tools/soak.cpp)
+	target_compile_definitions(xqb-soak PRIVATE XQB_SOAK_NO_MAIN)
+	target_link_libraries(xqb-soak PRIVATE xqb_platform xqb_core xqb_platform)
+	xsdk_add_xex(xqb-soak TITLE_ID 0x58514256 NAME "xqbittorrent soak" VERSION ${PROJECT_VERSION}.0)
+
 	add_executable(xqb-console-test tests/console/console_test.cpp)
 	target_link_libraries(xqb-console-test PRIVATE xqb_checks xqb_wolfcrypt_test xqb_platform xqb_core xqb_platform)
 	target_compile_options(xqb-console-test PRIVATE ${XQB_WARNINGS})
@@ -110,6 +115,10 @@ if(NOT XSDK)
 	add_executable(xqb-ui-shots tools/ui_shots.cpp src/app.cpp)
 	target_link_libraries(xqb-ui-shots PRIVATE xqb_platform xqb_core xqb_platform ZLIB::ZLIB)
 	target_compile_definitions(xqb-ui-shots PRIVATE XQB_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+
+	# Soak: many torrents over loopback with memory watched, and a restart from BT_backup.
+	add_executable(xqb-soak tools/soak.cpp)
+	target_link_libraries(xqb-soak PRIVATE xqb_platform xqb_core xqb_platform)
 
 	# Host tools: the Session as a command-line peer, for interop tests (tests/interop).
 	add_executable(xqb-peer tools/xqb_peer.cpp)

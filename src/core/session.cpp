@@ -192,6 +192,9 @@ ShareAction share_action_from(const std::string &s)
 	return ShareAction::use_default;
 }
 
+// Free memory below which adding a torrent is refused (core/session.cpp, add_locked).
+constexpr int64_t kMinFreeForAdd = 48LL << 20;
+
 bool is_url(const std::string &s) { return s.starts_with("http://") || s.starts_with("https://"); }
 
 std::string join_path(const std::string &a, const std::string &b)
@@ -231,6 +234,10 @@ struct Session::Torrent {
 	std::string comment;
 	// For files the volume needed to store under another name: index -> the name to show (core/fs_rules).
 	std::map<int, std::string> display_names;
+	// Kept here rather than asked of libtorrent: torrent_handle's getters are synchronous calls into its network
+	// thread, which the posix disk back end also does its reads, writes and hashing on, so they can wait seconds
+	// (a recheck) and must never be made under mu_.
+	int64_t dl_limit = 0, up_limit = 0;
 	bool need_save = false;
 	bool removed = false;
 	bool share_limit_handled = false;
@@ -766,6 +773,8 @@ void Session::load_saved()
 		}
 		if (t->auto_tmm)
 			atp.save_path = category_save_path(t->category);
+		t->dl_limit = std::max(0, atp.download_limit);
+		t->up_limit = std::max(0, atp.upload_limit);
 		if (!t->category.empty() && !categories_.contains(t->category))
 			categories_[t->category] = {};
 		for (const auto &tag : t->tags)
@@ -862,6 +871,14 @@ std::optional<std::string> Session::add(const AddParams &params, std::string *er
 std::optional<std::string> Session::add_locked(lt::add_torrent_params atp, const AddParams &params,
 	std::string *error)
 {
+	// The console's memory is 512 MB shared with the GPU: refuse new torrents before it runs out, rather than let an
+	// allocation fail somewhere in libtorrent. (The host has plenty; the check never trips there.)
+	if (const auto mem = platform::memory(); mem.free_bytes > 0 && mem.free_bytes < kMinFreeForAdd) {
+		*error = std::format("Not enough free memory to add another torrent ({} MB free); remove some first",
+			mem.free_bytes >> 20);
+		platform::log("session: " + *error, platform::LogType::warning);
+		return std::nullopt;
+	}
 	const lt::info_hash_t hashes = atp.ti ? atp.ti->info_hashes() : atp.info_hashes;
 	const std::string id = to_hex_id(hashes);
 	if (find(id)) {
@@ -929,9 +946,9 @@ std::optional<std::string> Session::add_locked(lt::add_torrent_params atp, const
 	if (!prefs_.value<bool>("pex"))
 		atp.flags |= lt::torrent_flags::disable_pex;
 	if (params.dl_limit > 0)
-		atp.download_limit = static_cast<int>(params.dl_limit);
+		atp.download_limit = static_cast<int>(params.dl_limit), t->dl_limit = params.dl_limit;
 	if (params.up_limit > 0)
-		atp.upload_limit = static_cast<int>(params.up_limit);
+		atp.upload_limit = static_cast<int>(params.up_limit), t->up_limit = params.up_limit;
 	const int per_conn = prefs_.value<int>("max_connec_per_torrent");
 	atp.max_connections = per_conn <= 0 ? -1 : per_conn;
 	const int per_up = prefs_.value<int>("max_uploads_per_torrent");
@@ -1068,9 +1085,15 @@ void Session::run()
 		const int minutes = prefs_.value<int>("save_resume_data_interval");
 		if (minutes > 0 && now - last_resume >= std::chrono::minutes(minutes)) {
 			last_resume = now;
-			std::lock_guard lock(mu_);
-			for (auto &[id, t] : torrents_)
-				if (t->handle.is_valid() && t->handle.need_save_resume_data())
+			std::vector<std::shared_ptr<Torrent>> list;
+			{
+				std::lock_guard lock(mu_);
+				for (auto &[id, t] : torrents_)
+					list.push_back(t);
+			}
+			// need_save_resume_data is a synchronous call into libtorrent: not under mu_.
+			for (auto &t : list)
+				if (t->handle.is_valid() && !t->removed && t->handle.need_save_resume_data())
 					save_resume(*t, false);
 			save_stats();
 		}
@@ -1206,10 +1229,15 @@ void Session::handle_alerts()
 void Session::periodic()
 {
 	enforce_share_limits();
-	std::lock_guard lock(mu_);
-	for (auto &[id, t] : torrents_)
-		if (t->need_save && t->handle.is_valid())
-			save_resume(*t, false);
+	std::vector<std::shared_ptr<Torrent>> list;
+	{
+		std::lock_guard lock(mu_);
+		for (auto &[id, t] : torrents_)
+			if (t->need_save && !t->removed)
+				list.push_back(t);
+	}
+	for (auto &t : list)
+		save_resume(*t, false);
 }
 
 void Session::enforce_share_limits()
@@ -1413,8 +1441,8 @@ TorrentInfo Session::describe(const Torrent &t) const
 	i.total_wasted = st.total_failed_bytes + st.total_redundant_bytes;
 	i.dlspeed = st.download_payload_rate;
 	i.upspeed = st.upload_payload_rate;
-	i.dl_limit = t.handle.is_valid() ? t.handle.download_limit() : 0;
-	i.up_limit = t.handle.is_valid() ? t.handle.upload_limit() : 0;
+	i.dl_limit = t.dl_limit;
+	i.up_limit = t.up_limit;
 	i.ratio = st.all_time_download > 0 ? static_cast<double>(st.all_time_upload) / static_cast<double>(st.all_time_download)
 									   : (st.all_time_upload > 0 ? -1 : 0);
 	if (i.ratio > 9998)
@@ -1941,6 +1969,7 @@ void Session::set_download_limit(const Ids &ids, int64_t bytes_per_s)
 {
 	for (auto &t : select(ids)) {
 		t->handle.set_download_limit(bytes_per_s <= 0 ? -1 : static_cast<int>(bytes_per_s));
+		t->dl_limit = std::max<int64_t>(0, bytes_per_s);
 		t->need_save = true;
 	}
 	touch();
@@ -1950,6 +1979,7 @@ void Session::set_upload_limit(const Ids &ids, int64_t bytes_per_s)
 {
 	for (auto &t : select(ids)) {
 		t->handle.set_upload_limit(bytes_per_s <= 0 ? -1 : static_cast<int>(bytes_per_s));
+		t->up_limit = std::max<int64_t>(0, bytes_per_s);
 		t->need_save = true;
 	}
 	touch();

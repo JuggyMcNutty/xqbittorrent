@@ -375,13 +375,16 @@ int main(int argc, char **argv)
 	press(ui, c, ImGuiKey_GamepadDpadDown);
 	settle(ui, c);
 	press(ui, c, ImGuiKey_GamepadFaceLeft);
-	std::this_thread::sleep_for(std::chrono::milliseconds(800));
-	const auto after = app.session().torrents();
+	// libtorrent posts the state change; wait for it (a slow CI runner can take a few seconds).
 	int changed = 0;
-	for (const auto &a : after)
-		for (const auto &b : before)
-			if (a.id == b.id && xqb::state_is_stopped(a.state) != xqb::state_is_stopped(b.state))
-				changed++;
+	for (int i = 0; i < 100 && changed == 0; i++) {
+		std::this_thread::sleep_for(std::chrono::milliseconds(100));
+		changed = 0;
+		for (const auto &a : app.session().torrents())
+			for (const auto &b : before)
+				if (a.id == b.id && xqb::state_is_stopped(a.state) != xqb::state_is_stopped(b.state))
+					changed++;
+	}
 	check("X starts or stops the focused torrent", changed == 1);
 
 	// BACK held for a second quits.
