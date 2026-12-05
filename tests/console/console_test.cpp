@@ -4,8 +4,8 @@
 //
 //   1. Boost.Asio: 100 loopback echo connections, timers and cross-thread posts on the poll-backed reactor
 //   2. libtorrent over loopback: 64 MB seeded by one session and downloaded by another, on the hard disk
-//      (hdd:/xqbt-test), compared byte for byte; then 3 GB, to cross the 2 GB and FAT32-adjacent offsets, unless
-//      skip-big.txt is beside the .xex
+//      (hdd:/xqbt-test), compared byte for byte; then 2.3 GB with one file past 2 GiB, unless skip-big.txt is
+//      beside the .xex (needs 4.6 GB free)
 //   3. wolfCrypt's own test suite (skip with skip-wolfcrypt.txt), then TLS through Boost.Asio's ssl on wolfSSL:
 //      a loopback handshake, and an HTTPS GET from torrent.ubuntu.com verified against game:/cacert.pem
 //   4. if seed.txt is beside the .xex: its first line is a magnet link or a .torrent path (game:/...), the optional
@@ -17,6 +17,8 @@
 #include <thread>
 
 #include <fstream>
+
+#include <sys/statvfs.h>
 
 #include "../checks/asio_check.hpp"
 #include "../checks/lt_check.hpp"
@@ -63,9 +65,21 @@ void test_libtorrent()
 	bool ok = xqb::checks::lt_loopback_transfer("hdd:/xqbt-test/loop", 64LL * 1024 * 1024 + 4321, &report);
 	check("libtorrent: 64 MB over loopback to hdd: (" + report + ")", ok);
 	if (!std::ifstream("game:/skip-big.txt")) {
-		xqb::progress::phase("libtorrent: 3 GB over loopback (several minutes)", 0, "checks");
-		ok = xqb::checks::lt_loopback_transfer("hdd:/xqbt-test/big", 3LL * 1024 * 1024 * 1024 + 4321, &report);
-		check("libtorrent: 3 GB over loopback to hdd: (" + report + ")", ok);
+		// 2.3 GiB: a 64 MiB file and a 2.24 GiB one, so a single file goes past 2 GiB. Two copies (seed and download)
+		// need 4.6 GiB free on hdd:.
+		constexpr int64_t kBig = 2355LL * 1024 * 1024 + 4321;
+		struct statvfs v {};
+		const int64_t free_bytes =
+			statvfs("hdd:/", &v) == 0 ? static_cast<int64_t>(v.f_bavail) * static_cast<int64_t>(v.f_frsize) : -1;
+		if (free_bytes >= 0 && free_bytes < 2 * kBig + (256LL << 20)) {
+			check(std::format("libtorrent: 2.3 GB over loopback skipped: {} MB free on hdd:, {} MB needed", free_bytes >> 20,
+					  (2 * kBig + (256LL << 20)) >> 20),
+				false);
+		} else {
+			xqb::progress::phase("libtorrent: 2.3 GB over loopback (tens of minutes)", 0, "checks");
+			ok = xqb::checks::lt_loopback_transfer("hdd:/xqbt-test/big", kBig, &report);
+			check("libtorrent: 2.3 GB over loopback to hdd:, one file past 2 GiB (" + report + ")", ok);
+		}
 	}
 }
 

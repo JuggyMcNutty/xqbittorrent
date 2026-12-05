@@ -35,3 +35,25 @@ target_sources(xqb_unit_tests_xsdk_reactor PRIVATE ${CMAKE_SOURCE_DIR}/src/core/
 	${CMAKE_SOURCE_DIR}/src/platform/log_ring.cpp)
 target_include_directories(xqb_unit_tests_xsdk_reactor PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/generated)
 target_compile_definitions(xqb_unit_tests_xsdk_reactor PRIVATE XQB_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+
+# posix_storage on the console's cached-descriptor files (TORRENT_FD_FILE_POINTER), on the host: the Session tests and
+# the loopback transfer run against it.
+add_library(xqb_libtorrent_fd STATIC $<TARGET_PROPERTY:xqb_libtorrent,SOURCES>)
+target_include_directories(xqb_libtorrent_fd SYSTEM PUBLIC ${CMAKE_SOURCE_DIR}/third_party/libtorrent/include
+	${CMAKE_SOURCE_DIR}/third_party/wolfssl/wolfssl)
+target_include_directories(xqb_libtorrent_fd PRIVATE ${CMAKE_SOURCE_DIR}/third_party/libtorrent/deps/try_signal
+	${CMAKE_SOURCE_DIR}/third_party/libtorrent/src)
+target_compile_definitions(xqb_libtorrent_fd PUBLIC $<TARGET_PROPERTY:xqb_libtorrent,INTERFACE_COMPILE_DEFINITIONS>
+	TORRENT_FD_FILE_POINTER=1 PRIVATE TORRENT_BUILDING_LIBRARY)
+target_compile_options(xqb_libtorrent_fd PRIVATE -w)
+target_link_libraries(xqb_libtorrent_fd PUBLIC xqb_boost_asio xqb_wolfssl)
+add_executable(xqb_unit_tests_fd main.cpp test_libtorrent.cpp test_session.cpp ${CMAKE_SOURCE_DIR}/tests/checks/lt_check.cpp
+	${CMAKE_SOURCE_DIR}/src/core/session.cpp ${CMAKE_SOURCE_DIR}/src/core/preferences.cpp ${CMAKE_SOURCE_DIR}/src/core/fs_rules.cpp
+	${CMAKE_SOURCE_DIR}/src/core/engine_settings.cpp ${CMAKE_SOURCE_DIR}/src/core/version.cpp
+	${CMAKE_SOURCE_DIR}/src/net/http_client.cpp ${CMAKE_SOURCE_DIR}/src/net/tcp.cpp ${CMAKE_SOURCE_DIR}/src/net/tls.cpp
+	${CMAKE_SOURCE_DIR}/src/platform/posix/platform.cpp ${CMAKE_SOURCE_DIR}/src/platform/log_ring.cpp)
+target_include_directories(xqb_unit_tests_fd PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/generated)
+target_include_directories(xqb_unit_tests_fd SYSTEM PRIVATE ${CMAKE_SOURCE_DIR}/third_party/include)
+target_compile_definitions(xqb_unit_tests_fd PRIVATE XQB_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+target_link_libraries(xqb_unit_tests_fd PRIVATE xqb_libtorrent_fd)
+add_test(NAME fd_file_pointer COMMAND xqb_unit_tests_fd)

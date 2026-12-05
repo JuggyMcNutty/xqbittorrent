@@ -114,8 +114,9 @@ bool lt_loopback_transfer(const std::string &dir, int64_t bytes, std::string *re
 	fs::create_directories(fs::path(dir) / "seed" / "payload", fs_ec);
 	fs::create_directories(fs::path(dir) / "leech", fs_ec);
 	const fs::path seed_dir = fs::path(dir) / "seed";
-	// Two files, so piece boundaries cross a file boundary.
-	const int64_t a = bytes / 3, b = bytes - a;
+	// Two files, so piece boundaries cross a file boundary; the first at most 64 MiB, so a big run's second file goes
+	// past 2 GiB (newlib's 32-bit off_t limit, which libtorrent-xenon works around).
+	const int64_t a = std::min<int64_t>(bytes / 3, 64LL << 20), b = bytes - a;
 	if (!write_random(seed_dir / "payload" / "a.bin", a, 1) || !write_random(seed_dir / "payload" / "b.bin", b, 2)) {
 		*report = "couldn't write the payload";
 		return false;
@@ -178,6 +179,14 @@ bool lt_loopback_transfer(const std::string &dir, int64_t bytes, std::string *re
 	const double secs = std::chrono::duration<double>(clock_type::now() - start).count();
 	const auto st = leech_handle.status();
 	if (!done) {
+		struct Cleanup {
+			std::string dir;
+			~Cleanup()
+			{
+				std::error_code e;
+				fs::remove_all(fs::path(dir), e);
+			}
+		} cleanup{ dir };
 		std::string err = first_error(leecher);
 		if (err.empty())
 			err = first_error(seeder);
@@ -201,6 +210,8 @@ bool lt_loopback_transfer(const std::string &dir, int64_t bytes, std::string *re
 	std::this_thread::sleep_for(std::chrono::milliseconds(500));
 	const bool same = same_files(seed_dir / "payload" / "a.bin", fs::path(dir) / "leech" / "payload" / "a.bin") &&
 		same_files(seed_dir / "payload" / "b.bin", fs::path(dir) / "leech" / "payload" / "b.bin");
+	// Both copies go: the console's disk is shared with games, and the 3 GB run takes 6 GB.
+	fs::remove_all(fs::path(dir), fs_ec);
 	const auto mem = platform::memory();
 	*report = std::format("{} bytes in {:.1f} s ({:.1f} MB/s), {} MB used, {} MB free{}", bytes, secs,
 		bytes / secs / 1e6, mem.used_bytes >> 20, mem.free_bytes >> 20, same ? "" : "; the files differ");

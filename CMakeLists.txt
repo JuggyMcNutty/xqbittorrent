@@ -98,6 +98,10 @@ if(XSDK)
 	target_link_libraries(xqb-soak PRIVATE xqb_platform xqb_core xqb_platform)
 	xsdk_add_xex(xqb-soak TITLE_ID 0x58514256 NAME "xqbittorrent soak" VERSION ${PROJECT_VERSION}.0)
 
+	add_executable(xqb-bench tests/console/bench.cpp)
+	target_link_libraries(xqb-bench PRIVATE xqb_platform xqb_core xqb_platform)
+	xsdk_add_xex(xqb-bench TITLE_ID 0x58514257 NAME "xqbittorrent bench" VERSION ${PROJECT_VERSION}.0)
+
 	add_executable(xqb-console-test tests/console/console_test.cpp)
 	target_link_libraries(xqb-console-test PRIVATE xqb_checks xqb_wolfcrypt_test xqb_platform xqb_core xqb_platform)
 	target_compile_options(xqb-console-test PRIVATE ${XQB_WARNINGS})
