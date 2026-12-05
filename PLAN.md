@@ -1,5 +1,7 @@
 # xqbittorrent — qBittorrent for Xbox 360
 
+> The plan as approved on 2026-12-04, kept for the record; its checkboxes and the Status section at the end say what was done. Paths under `src/base`, `src/webui` are upstream qBittorrent's. Current docs: README.md and docs/.
+
 ## Context
 - **Goal:** a native Xbox 360 homebrew title (`.xex`, retail kernel, RGH/JTAG) that is a full BitTorrent client
   behaving like qBittorrent: same engine (libtorrent-rasterbar), same feature set and the stock qBittorrent WebUI, plus

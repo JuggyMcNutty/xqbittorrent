@@ -4,7 +4,7 @@ Thanks for your interest! The project is early, so please open an issue before s
 
 ## Ground rules
 
-- **Upstream is the reference.** Behaviour follows qBittorrent (`src/base/bittorrent`, `src/webui/api`) and
+- **Upstream is the reference.** Behaviour follows qBittorrent (in its repository: `src/base/bittorrent`, `src/webui/api`) and
   libtorrent. Vendored upstream files (`assets/webui`) stay unmodified.
 - **No Microsoft material.** No XDK code, leaked SDK headers, keys, firmware or binaries. Follow xsdk's
   CODE_GUIDELINES.md.

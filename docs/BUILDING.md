@@ -19,7 +19,7 @@ scripts/bootstrap.sh
 ```
 
 This builds GCC 15, binutils and newlib for `powerpc-xsdk-elf` into `~/xsdk-gcc`, using xsdk's
-`tools/toolchain/build.sh`. Set `XSDK_TOOLCHAIN=<prefix>` to install somewhere else. Then it runs `make` in
+`third_party/xsdk/tools/toolchain/build.sh`. Set `XSDK_TOOLCHAIN=<prefix>` to install somewhere else. Then it runs `make` in
 `third_party/xsdk` to build `libxsdk.a`. The toolchain step is skipped when the toolchain is already there.
 
 ## 3. Console build
