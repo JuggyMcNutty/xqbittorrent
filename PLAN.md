@@ -110,8 +110,8 @@ Title ID `0x58514254` ("XQBT"); data in `hdd:\xqbittorrent\`; default downloads 
 ## Steps
 ### Phase 0: Repo and toolchain
 - [x] `git init`; skeleton, LICENSE, README, `.gitmodules` (xsdk, imgui-xenon, wolfssl, qrcodegen, pugixml, …).
-- [ ] Copy scripts/CMake/CI from xsyncthing, rename; reuse the existing `~/xsdk-gcc` toolchain.
-- [ ] `gh repo create JuggyMcNutty/xqbittorrent --public`; topics (xbox360, qbittorrent, bittorrent, homebrew, xsdk).
+- [x] Copy scripts/CMake/CI from xsyncthing, rename; reuse the existing `~/xsdk-gcc` toolchain.
+- [x] `gh repo create JuggyMcNutty/xqbittorrent --public`; topics (xbox360, qbittorrent, bittorrent, homebrew, xsdk).
 - [ ] Hello `.xex` builds and runs in Xenia/console.
 ### Phase 1: Boost + libtorrent port (biggest risk)
 - [ ] Fork `boost-xenon`: Asio poll reactor, loopback interrupter, config; build Asio echo test on console.

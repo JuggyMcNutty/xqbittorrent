@@ -24,6 +24,7 @@ if(XSDK)
 endif()
 
 include(cmake/wolfssl.cmake)
+include(cmake/boost.cmake)
 
 # The portable core: no xsdk calls, builds on the host and the console alike.
 add_library(xqb_core STATIC
@@ -49,10 +50,25 @@ if(XSDK)
 else()
 	add_library(xqb_platform STATIC src/platform/posix/platform.cpp src/platform/posix/addresses.cpp)
 	target_compile_definitions(xqb_platform PRIVATE XQB_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+endif()
+target_link_libraries(xqb_platform PUBLIC xqb_core)
+target_compile_options(xqb_platform PRIVATE ${XQB_WARNINGS})
+
+# The engine checks shared by the host unit tests and the console test title (tests/checks).
+add_library(xqb_checks STATIC tests/checks/asio_check.cpp)
+target_link_libraries(xqb_checks PUBLIC xqb_boost_asio)
+target_compile_options(xqb_checks PRIVATE ${XQB_WARNINGS})
+
+if(XSDK)
+	add_executable(xqb-console-test tests/console/console_test.cpp)
+	target_link_libraries(xqb-console-test PRIVATE xqb_checks xqb_platform xqb_core xqb_platform)
+	target_compile_options(xqb-console-test PRIVATE ${XQB_WARNINGS})
+	xsdk_add_xex(xqb-console-test TITLE_ID 0x58514254 NAME "xqbittorrent tests" VERSION ${PROJECT_VERSION}.0)
+endif()
+
+if(NOT XSDK)
 	include(CTest)
 	if(BUILD_TESTING)
 		add_subdirectory(tests/unit)
 	endif()
 endif()
-target_link_libraries(xqb_platform PUBLIC xqb_core)
-target_compile_options(xqb_platform PRIVATE ${XQB_WARNINGS})

@@ -14,3 +14,7 @@
 [submodule "third_party/pugixml"]
 	path = third_party/pugixml
 	url = https://github.com/zeux/pugixml
+[submodule "third_party/boost"]
+	path = third_party/boost
+	url = https://github.com/JuggyMcNutty/boost-xenon
+	branch = xenon
