@@ -30,6 +30,7 @@ include(cmake/libtorrent.cmake)
 # The portable core: no xsdk calls, builds on the host and the console alike.
 add_library(xqb_core STATIC
 	src/api/http_server.cpp
+	src/core/engine_settings.cpp
 	src/core/sha256.cpp
 	src/core/version.cpp
 	src/net/http_client.cpp
@@ -43,7 +44,7 @@ target_include_directories(xqb_core PUBLIC src "${CMAKE_CURRENT_BINARY_DIR}/gene
 target_include_directories(xqb_core SYSTEM PUBLIC third_party/include)
 target_compile_options(xqb_core PRIVATE ${XQB_WARNINGS})
 target_compile_definitions(xqb_core PRIVATE XQB_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
-target_link_libraries(xqb_core PUBLIC xqb_wolfssl)
+target_link_libraries(xqb_core PUBLIC xqb_libtorrent xqb_wolfssl)
 
 if(XSDK)
 	add_library(xqb_platform STATIC src/platform/xsdk/platform.cpp src/platform/xsdk/console.cpp
@@ -57,7 +58,7 @@ target_compile_options(xqb_platform PRIVATE ${XQB_WARNINGS})
 
 # The engine checks shared by the host unit tests and the console test title (tests/checks).
 add_library(xqb_checks STATIC tests/checks/asio_check.cpp tests/checks/lt_check.cpp tests/checks/tls_check.cpp)
-target_link_libraries(xqb_checks PUBLIC xqb_libtorrent xqb_boost_asio xqb_core)
+target_link_libraries(xqb_checks PUBLIC xqb_libtorrent xqb_boost_asio xqb_platform xqb_core xqb_platform)
 target_compile_options(xqb_checks PRIVATE ${XQB_WARNINGS})
 
 if(XSDK)

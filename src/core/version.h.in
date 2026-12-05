@@ -1,5 +1,9 @@
 #pragma once
 
+#define XQB_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define XQB_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define XQB_VERSION_PATCH @PROJECT_VERSION_PATCH@
+
 namespace xqb {
 inline constexpr const char *kVersion = "v@PROJECT_VERSION@";
 inline constexpr const char *kClientName = "xqbittorrent";

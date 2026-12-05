@@ -30,6 +30,15 @@ struct LogLine {
 };
 std::vector<LogLine> recent_log(int64_t after_id = -1);
 
+// Memory, for the soak tests and the UI's About screen. Free is what the title can still allocate (the console's
+// free title pages; the host's MemAvailable), used is this process's (resident set on the host).
+struct Memory {
+	int64_t free_bytes = 0;
+	int64_t used_bytes = 0;
+	int64_t total_bytes = 0;
+};
+Memory memory();
+
 // /api/v2/app/shutdown: the main loop picks this up and acts on it.
 enum class RestartKind { none, restart, shutdown };
 void request_restart(RestartKind kind);

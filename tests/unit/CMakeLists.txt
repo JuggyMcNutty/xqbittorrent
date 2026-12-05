@@ -18,7 +18,7 @@ add_library(xqb_libtorrent_xsdk_reactor STATIC $<TARGET_PROPERTY:xqb_libtorrent,
 	${CMAKE_SOURCE_DIR}/tests/checks/lt_check.cpp)
 target_include_directories(xqb_libtorrent_xsdk_reactor SYSTEM PUBLIC ${CMAKE_SOURCE_DIR}/third_party/libtorrent/include)
 target_include_directories(xqb_libtorrent_xsdk_reactor PRIVATE ${CMAKE_SOURCE_DIR}/third_party/libtorrent/deps/try_signal
-	${CMAKE_SOURCE_DIR}/third_party/libtorrent/src)
+	${CMAKE_SOURCE_DIR}/third_party/libtorrent/src ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/generated)
 target_compile_definitions(xqb_libtorrent_xsdk_reactor PUBLIC $<TARGET_PROPERTY:xqb_libtorrent,INTERFACE_COMPILE_DEFINITIONS>
 	PRIVATE TORRENT_BUILDING_LIBRARY)
 target_compile_options(xqb_libtorrent_xsdk_reactor PRIVATE -w)
@@ -26,3 +26,9 @@ target_link_libraries(xqb_libtorrent_xsdk_reactor PUBLIC xqb_boost_asio_xsdk_rea
 target_include_directories(xqb_libtorrent_xsdk_reactor SYSTEM PUBLIC ${CMAKE_SOURCE_DIR}/third_party/wolfssl/wolfssl)
 target_sources(xqb_unit_tests_xsdk_reactor PRIVATE test_libtorrent.cpp)
 target_link_libraries(xqb_unit_tests_xsdk_reactor PRIVATE xqb_libtorrent_xsdk_reactor)
+# engine_settings and platform::memory, built against this copy of libtorrent
+target_sources(xqb_unit_tests_xsdk_reactor PRIVATE ${CMAKE_SOURCE_DIR}/src/core/engine_settings.cpp
+	${CMAKE_SOURCE_DIR}/src/core/version.cpp ${CMAKE_SOURCE_DIR}/src/platform/posix/platform.cpp
+	${CMAKE_SOURCE_DIR}/src/platform/log_ring.cpp)
+target_include_directories(xqb_unit_tests_xsdk_reactor PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/generated)
+target_compile_definitions(xqb_unit_tests_xsdk_reactor PRIVATE XQB_SOURCE_DIR="${CMAKE_SOURCE_DIR}")

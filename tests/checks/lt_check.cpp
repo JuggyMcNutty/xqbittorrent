@@ -19,6 +19,9 @@
 #include <libtorrent/torrent_info.hpp>
 #include <libtorrent/torrent_status.hpp>
 
+#include "core/engine_settings.hpp"
+#include "platform/platform.hpp"
+
 namespace xqb::checks {
 
 namespace {
@@ -28,7 +31,8 @@ using clock_type = std::chrono::steady_clock;
 
 lt::settings_pack quiet_settings(const std::string &listen)
 {
-	lt::settings_pack p;
+	// The app's own defaults (core/engine_settings), so the check measures what the app will run with.
+	lt::settings_pack p = engine::console_defaults();
 	p.set_str(lt::settings_pack::listen_interfaces, listen);
 	p.set_bool(lt::settings_pack::enable_dht, false);
 	p.set_bool(lt::settings_pack::enable_lsd, false);
@@ -169,8 +173,9 @@ bool lt_loopback_transfer(const std::string &dir, int64_t bytes, std::string *re
 	std::this_thread::sleep_for(std::chrono::milliseconds(500));
 	const bool same = same_files(seed_dir / "payload" / "a.bin", fs::path(dir) / "leech" / "payload" / "a.bin") &&
 		same_files(seed_dir / "payload" / "b.bin", fs::path(dir) / "leech" / "payload" / "b.bin");
-	*report = std::format("{} bytes in {:.1f} s ({:.1f} MB/s){}", bytes, secs, bytes / secs / 1e6,
-		same ? "" : "; the files differ");
+	const auto mem = platform::memory();
+	*report = std::format("{} bytes in {:.1f} s ({:.1f} MB/s), {} MB used, {} MB free{}", bytes, secs,
+		bytes / secs / 1e6, mem.used_bytes >> 20, mem.free_bytes >> 20, same ? "" : "; the files differ");
 	return same;
 }
 

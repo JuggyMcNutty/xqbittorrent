@@ -118,7 +118,7 @@ Title ID `0x58514254` ("XQBT"); data in `hdd:\xqbittorrent\`; default downloads 
 - [x] `src/compat` shims; fork `libtorrent-xenon`, build without TLS; console test `.xex`: download a torrent from a
       LAN seeder (static peer), then with tracker, then DHT magnet.
 - [x] wolfSSL OpenSSL-compat build; HTTPS tracker + SSL check on console.
-- [ ] Measure throughput/memory on console; tune settings defaults.
+- [x] Measure throughput/memory on console; tune settings defaults.
 ### Phase 2: App layer (host-first)
 - [ ] Session, resume data, preferences, categories/tags, queueing/limits, watch folders, fs rules (FATX renames).
 - [ ] RSS + auto-downloader (pugixml), torrent creator.

@@ -9,6 +9,28 @@ Real hardware decides; Xenia Canary is for crash and UI smoke tests.
   `xqb-console-test.log` beside the `.xex`.
 - `xqbittorrent.xex` — the app; logs to `xqbittorrent.log` beside the `.xex`.
 
+## What xqb-console-test checks
+
+| # | Check | Host equivalent |
+|---|---|---|
+| 1 | Boost.Asio: 100 loopback echo clients, timers, cross-thread posts (poll-backed reactor, loopback interrupter) | `asio_echo_100_clients` in both unit-test binaries |
+| 2 | libtorrent: 64 MB and 3 GB seeded and downloaded over loopback to `hdd:`, byte-compared; reports MB/s and memory | `libtorrent_loopback_transfer_8mb` |
+| 3 | wolfCrypt's suite; TLS loopback through Boost.Asio ssl; HTTPS GET to torrent.ubuntu.com verified against `cacert.pem` | `tls_*` (`XQB_NETWORK_TESTS=1` for the real one) |
+| 4 | With `seed.txt` (magnet or `game:/x.torrent`, then optional `ip:port`): a real download with DHT, LSD, trackers | — |
+
+Copy `cacert.pem` beside the `.xex` for check 3. `skip-big.txt` skips the 3 GB transfer, `skip-wolfcrypt.txt` the
+wolfCrypt suite.
+
+## Pending on hardware
+
+These were built and pass on the host (both reactors), but haven't run on a console yet:
+
+- [ ] `xqb-hello.xex` shows the splash and a cleared screen (Phase 0)
+- [ ] `xqb-console-test.xex` checks 1–3 pass; record MB/s and free memory from check 2
+- [ ] check 4 against a PC seeding on the LAN, then a public magnet (DHT)
+- [ ] LSD: whether XAM delivers multicast (239.192.152.143:6771); if not, LSD stays off on the console
+- [ ] tune `src/core/engine_settings.cpp` from the measured numbers
+
 ## Running over XBDM (JTAG/RGH with the debug monitor)
 
 `tools/xbdm.py` copies a title over, launches it, waits for its log to finish and prints the log:

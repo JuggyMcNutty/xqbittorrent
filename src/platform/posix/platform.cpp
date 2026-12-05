@@ -37,3 +37,33 @@ std::string assets_dir()
 }
 
 } // namespace xqb::platform
+
+#include <fstream>
+#include <sstream>
+
+namespace xqb::platform {
+
+Memory memory()
+{
+	Memory m;
+	std::ifstream meminfo("/proc/meminfo");
+	std::string key;
+	int64_t kb = 0;
+	std::string unit;
+	while (meminfo >> key >> kb >> unit) {
+		if (key == "MemAvailable:")
+			m.free_bytes = kb * 1024;
+		else if (key == "MemTotal:")
+			m.total_bytes = kb * 1024;
+	}
+	std::ifstream status("/proc/self/status");
+	std::string line;
+	while (std::getline(status, line))
+		if (line.starts_with("VmRSS:")) {
+			std::istringstream(line.substr(6)) >> kb;
+			m.used_bytes = kb * 1024;
+		}
+	return m;
+}
+
+} // namespace xqb::platform
