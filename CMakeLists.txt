@@ -32,6 +32,18 @@ add_library(xqb_pugixml STATIC third_party/pugixml/src/pugixml.cpp)
 target_include_directories(xqb_pugixml SYSTEM PUBLIC third_party/pugixml/src)
 target_compile_options(xqb_pugixml PRIVATE -w)
 
+# Dear ImGui (third_party/imgui: imgui-xenon, upstream ImGui with an xsdk backend) and Nayuki's QR code generator,
+# for the console UI. The UI is portable; the host renders it in software for screenshot tests (tools/ui_shots.cpp).
+set(XQB_IMGUI third_party/imgui)
+add_library(xqb_imgui STATIC ${XQB_IMGUI}/imgui.cpp ${XQB_IMGUI}/imgui_draw.cpp ${XQB_IMGUI}/imgui_tables.cpp
+	${XQB_IMGUI}/imgui_widgets.cpp third_party/qrcodegen/cpp/qrcodegen.cpp)
+target_include_directories(xqb_imgui SYSTEM PUBLIC ${XQB_IMGUI} ${XQB_IMGUI}/backends third_party/qrcodegen/cpp)
+target_compile_definitions(xqb_imgui PUBLIC IMGUI_DISABLE_DEFAULT_SHELL_FUNCTIONS IMGUI_DISABLE_OBSOLETE_FUNCTIONS)
+target_compile_options(xqb_imgui PRIVATE -w)
+if(XSDK)
+	target_sources(xqb_imgui PRIVATE ${XQB_IMGUI}/backends/imgui_impl_xsdk.cpp)
+endif()
+
 # The portable core: no xsdk calls, builds on the host and the console alike.
 add_library(xqb_core STATIC
 	src/api/http_server.cpp
@@ -50,12 +62,14 @@ add_library(xqb_core STATIC
 	src/net/tls.cpp
 	src/platform/log_ring.cpp
 	src/platform/progress.cpp
+	src/ui/console_ui.cpp
+	src/ui/view.cpp
 )
 target_include_directories(xqb_core PUBLIC src "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_include_directories(xqb_core SYSTEM PUBLIC third_party/include)
 target_compile_options(xqb_core PRIVATE ${XQB_WARNINGS})
 target_compile_definitions(xqb_core PRIVATE XQB_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
-target_link_libraries(xqb_core PUBLIC xqb_libtorrent xqb_wolfssl xqb_pugixml)
+target_link_libraries(xqb_core PUBLIC xqb_libtorrent xqb_wolfssl xqb_pugixml xqb_imgui)
 
 if(XSDK)
 	add_library(xqb_platform STATIC src/platform/xsdk/platform.cpp src/platform/xsdk/console.cpp
@@ -73,10 +87,16 @@ target_link_libraries(xqb_checks PUBLIC xqb_libtorrent xqb_boost_asio xqb_platfo
 target_compile_options(xqb_checks PRIVATE ${XQB_WARNINGS})
 
 if(XSDK)
+	# The title.
+	add_executable(xqbittorrent src/main_xsdk.cpp src/app.cpp)
+	target_link_libraries(xqbittorrent PRIVATE xqb_platform xqb_core xqb_platform)
+	target_compile_options(xqbittorrent PRIVATE ${XQB_WARNINGS})
+	xsdk_add_xex(xqbittorrent TITLE_ID ${XQB_TITLE_ID} NAME "xqbittorrent" VERSION ${PROJECT_VERSION}.0)
+
 	add_executable(xqb-console-test tests/console/console_test.cpp)
 	target_link_libraries(xqb-console-test PRIVATE xqb_checks xqb_wolfcrypt_test xqb_platform xqb_core xqb_platform)
 	target_compile_options(xqb-console-test PRIVATE ${XQB_WARNINGS})
-	xsdk_add_xex(xqb-console-test TITLE_ID 0x58514254 NAME "xqbittorrent tests" VERSION ${PROJECT_VERSION}.0)
+	xsdk_add_xex(xqb-console-test TITLE_ID 0x58514255 NAME "xqbittorrent tests" VERSION ${PROJECT_VERSION}.0)
 endif()
 
 if(NOT XSDK)
@@ -84,6 +104,12 @@ if(NOT XSDK)
 	add_executable(xqbittorrent src/main_host.cpp src/app.cpp)
 	target_link_libraries(xqbittorrent PRIVATE xqb_platform xqb_core xqb_platform)
 	target_compile_options(xqbittorrent PRIVATE ${XQB_WARNINGS})
+
+	# The console UI rendered in software and driven by a simulated gamepad (screenshots + navigation checks).
+	find_package(ZLIB REQUIRED)
+	add_executable(xqb-ui-shots tools/ui_shots.cpp src/app.cpp)
+	target_link_libraries(xqb-ui-shots PRIVATE xqb_platform xqb_core xqb_platform ZLIB::ZLIB)
+	target_compile_definitions(xqb-ui-shots PRIVATE XQB_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 
 	# Host tools: the Session as a command-line peer, for interop tests (tests/interop).
 	add_executable(xqb-peer tools/xqb_peer.cpp)
