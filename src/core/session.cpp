@@ -112,9 +112,9 @@ bool state_is_errored(TorrentState s) { return s == TorrentState::error || s == 
 
 std::string to_hex_id(const lt::info_hash_t &hashes)
 {
-	// qBittorrent's TorrentID: the v1 hash, or the v2 hash cut to 20 bytes.
-	const lt::sha1_hash h = hashes.has_v1() ? hashes.v1 : lt::sha1_hash(hashes.v2.data());
-	return lt::aux::to_hex(h);
+	// qBittorrent's TorrentID (InfoHash::toTorrentID): libtorrent's get_best(), the v2 hash cut to 20 bytes when
+	// there is one, else the v1 hash. BT_backup's file names and the API's "hash" use it.
+	return lt::aux::to_hex(hashes.get_best());
 }
 
 namespace {

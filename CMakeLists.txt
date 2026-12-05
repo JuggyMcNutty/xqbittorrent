@@ -35,6 +35,7 @@ target_compile_options(xqb_pugixml PRIVATE -w)
 # The portable core: no xsdk calls, builds on the host and the console alike.
 add_library(xqb_core STATIC
 	src/api/http_server.cpp
+	src/api/webui.cpp
 	src/core/creator.cpp
 	src/core/engine_settings.cpp
 	src/core/fs_rules.cpp
@@ -79,6 +80,11 @@ if(XSDK)
 endif()
 
 if(NOT XSDK)
+	# The headless app with the WebUI (like qbittorrent-nox).
+	add_executable(xqbittorrent src/main_host.cpp src/app.cpp)
+	target_link_libraries(xqbittorrent PRIVATE xqb_platform xqb_core xqb_platform)
+	target_compile_options(xqbittorrent PRIVATE ${XQB_WARNINGS})
+
 	# Host tools: the Session as a command-line peer, for interop tests (tests/interop).
 	add_executable(xqb-peer tools/xqb_peer.cpp)
 	target_link_libraries(xqb-peer PRIVATE xqb_platform xqb_core xqb_platform)

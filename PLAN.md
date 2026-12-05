@@ -124,7 +124,7 @@ Title ID `0x58514254` ("XQBT"); data in `hdd:\xqbittorrent\`; default downloads 
 - [x] RSS + auto-downloader (pugixml), torrent creator.
 - [x] Unit tests (fs name shortening, rule matching, maindata diff) + docker interop vs stock qbittorrent-nox.
 ### Phase 3: WebUI + API v2
-- [ ] HTTP server from xsyncthing, auth/SID, `sync/maindata`, then endpoint by endpoint; stock WebUI works in a browser
+- [x] HTTP server from xsyncthing, auth/SID, `sync/maindata`, then endpoint by endpoint; stock WebUI works in a browser
       against the host build; API conformance test against recorded qbittorrent-nox responses.
 ### Phase 4: Console platform + UI
 - [ ] Platform layer (volumes, terminate → save resume data, logs, addresses); Xenia smoke test.

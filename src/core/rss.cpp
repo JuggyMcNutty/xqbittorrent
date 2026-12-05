@@ -260,6 +260,14 @@ ParseResult parse_feed(const std::string &xml)
 
 json Rule::to_json() const
 {
+	// AddTorrentParams as qBittorrent serializes it, with this rule's settings over the defaults.
+	json params = { { "category", "" }, { "download_limit", -1 }, { "download_path", "" },
+		{ "inactive_seeding_time_limit", -2 }, { "operating_mode", "AutoManaged" }, { "ratio_limit", -2 },
+		{ "save_path", "" }, { "seed_mode", false }, { "seeding_time_limit", -2 }, { "share_limit_action", "Default" },
+		{ "share_limits_mode", "Default" }, { "ssl_certificate", "" }, { "ssl_dh_params", "" }, { "ssl_private_key", "" },
+		{ "tags", json::array() }, { "upload_limit", -1 } };
+	for (auto it = torrent_params.begin(); it != torrent_params.end(); ++it)
+		params[it.key()] = it.value();
 	return json{ { "enabled", enabled }, { "priority", priority }, { "useRegex", use_regex },
 		{ "mustContain", must_contain }, { "mustNotContain", must_not_contain }, { "episodeFilter", episode_filter },
 		{ "affectedFeeds", affected_feeds }, { "lastMatch", last_match ? format_rfc2822(last_match) : "" },
@@ -269,7 +277,7 @@ json Rule::to_json() const
 		{ "savePath", torrent_params.value("save_path", "") },
 		{ "assignedCategory", torrent_params.value("category", "") },
 		{ "torrentContentLayout", torrent_params.contains("content_layout") ? torrent_params["content_layout"] : json() },
-		{ "torrentParams", torrent_params } };
+		{ "torrentParams", params } };
 }
 
 Rule Rule::from_json(const json &j)

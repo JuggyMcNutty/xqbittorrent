@@ -102,7 +102,7 @@ struct PeerInfo {
 
 // One torrent as the API and the UI see it: libtorrent's status plus qBittorrent's fields.
 struct TorrentInfo {
-	std::string id; // qBittorrent's torrent ID: v1 info hash, or the truncated v2 one, as hex
+	std::string id; // qBittorrent's torrent ID: the truncated v2 info hash if there is one, else v1, as hex
 	std::string infohash_v1, infohash_v2;
 	std::string name, magnet_uri, comment, created_by, category, current_tracker;
 	std::set<std::string> tags;
