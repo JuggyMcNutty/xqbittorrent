@@ -1,6 +1,7 @@
 # Host unit tests: a minimal self-contained runner, so tests need no third-party framework.
 add_executable(xqb_unit_tests main.cpp test_version.cpp test_asio.cpp test_libtorrent.cpp test_tls.cpp
-	test_fs_rules.cpp test_session.cpp test_rss.cpp)
+	test_fs_rules.cpp test_session.cpp test_rss.cpp
+	test_inet.cpp ${CMAKE_SOURCE_DIR}/src/compat/inet.c)
 target_link_libraries(xqb_unit_tests PRIVATE xqb_checks xqb_platform xqb_core xqb_platform)
 target_compile_options(xqb_unit_tests PRIVATE ${XQB_WARNINGS})
 add_test(NAME unit COMMAND xqb_unit_tests)
@@ -9,7 +10,8 @@ add_test(NAME unit COMMAND xqb_unit_tests)
 add_library(xqb_boost_asio_xsdk_reactor STATIC ${CMAKE_SOURCE_DIR}/src/compat/asio_impl.cpp
 	${CMAKE_SOURCE_DIR}/tests/checks/asio_check.cpp)
 target_link_libraries(xqb_boost_asio_xsdk_reactor PUBLIC xqb_boost Threads::Threads)
-target_compile_definitions(xqb_boost_asio_xsdk_reactor PUBLIC BOOST_ASIO_XSDK_REACTOR_ON_HOST)
+# A small poll chunk, so the console reactor's chunked waits (XAM's select takes 64 sockets) run hard here.
+target_compile_definitions(xqb_boost_asio_xsdk_reactor PUBLIC BOOST_ASIO_XSDK_REACTOR_ON_HOST BOOST_ASIO_XSDK_POLL_MAX=8)
 add_executable(xqb_unit_tests_xsdk_reactor main.cpp test_asio.cpp)
 target_link_libraries(xqb_unit_tests_xsdk_reactor PRIVATE xqb_boost_asio_xsdk_reactor)
 add_test(NAME asio_xsdk_reactor COMMAND xqb_unit_tests_xsdk_reactor)

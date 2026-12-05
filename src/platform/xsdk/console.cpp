@@ -37,6 +37,4 @@ std::string address()
 
 } // namespace xqb::console
 
-// The network limits xqbittorrent asks XAM for: enough sockets for peers, trackers, DHT and the WebUI, and
-// the largest buffers XAM takes (xsdk net.h).
-extern "C" const XsdkNetworkLimits xsdk_network_limits = { 200, 32, 63, 63 };
+

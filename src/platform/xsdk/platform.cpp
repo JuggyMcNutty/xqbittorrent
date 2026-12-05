@@ -21,7 +21,13 @@ std::string assets_dir() { return "game:"; }
 
 extern "C" {
 #include "xsdk/kernel.h"
+#include "xsdk/net.h"
 }
+
+// The network limits xqbittorrent asks XAM for: enough sockets for peers, trackers, DHT and the WebUI, and the largest
+// buffers XAM takes (xsdk net.h). Here, in a file every title links (platform::log), not beside the console helpers: a
+// title that doesn't use those would otherwise get libxsdk's weak default, XAM's 32 sockets.
+extern "C" const XsdkNetworkLimits xsdk_network_limits = { 200, 32, 63, 63 };
 
 namespace xqb::platform {
 

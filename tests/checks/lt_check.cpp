@@ -39,7 +39,8 @@ lt::settings_pack quiet_settings(const std::string &listen)
 	p.set_bool(lt::settings_pack::enable_upnp, false);
 	p.set_bool(lt::settings_pack::enable_natpmp, false);
 	p.set_bool(lt::settings_pack::allow_multiple_connections_per_ip, true);
-	p.set_int(lt::settings_pack::alert_mask, lt::alert_category::error | lt::alert_category::status);
+	p.set_int(lt::settings_pack::alert_mask, lt::alert_category::error | lt::alert_category::status |
+			lt::alert_category::connect | lt::alert_category::peer | lt::alert_category::storage);
 	// uTP over loopback adds nothing to this check; TCP is what the console's reactor is tested with.
 	p.set_bool(lt::settings_pack::enable_outgoing_utp, false);
 	p.set_bool(lt::settings_pack::enable_incoming_utp, false);
@@ -76,6 +77,20 @@ bool same_files(const fs::path &a, const fs::path &b)
 			return false;
 		if (fa.gcount() == 0 || !fa)
 			return fb.gcount() == 0 || !fb ? true : false;
+	}
+}
+
+// The alerts a failed transfer explains itself with (both sessions'), newest last.
+std::vector<std::string> g_alert_log;
+
+void collect(lt::session &s, const char *who)
+{
+	std::vector<lt::alert *> alerts;
+	s.pop_alerts(&alerts);
+	for (auto *a : alerts) {
+		g_alert_log.push_back(std::string(who) + ": " + a->message());
+		if (g_alert_log.size() > 60)
+			g_alert_log.erase(g_alert_log.begin());
 	}
 }
 
@@ -149,7 +164,10 @@ bool lt_loopback_transfer(const std::string &dir, int64_t bytes, std::string *re
 	const auto start = clock_type::now();
 	const auto deadline = start + std::chrono::seconds(std::max<int64_t>(60, bytes / (256 * 1024)));
 	bool done = false;
+	g_alert_log.clear();
 	while (clock_type::now() < deadline) {
+		collect(seeder, "seed");
+		collect(leecher, "leech");
 		const auto st = leech_handle.status();
 		if (st.is_seeding) {
 			done = true;
@@ -165,6 +183,16 @@ bool lt_loopback_transfer(const std::string &dir, int64_t bytes, std::string *re
 			err = first_error(seeder);
 		*report = std::format("not finished after {:.0f} s: {}/{} bytes, {} peers{}{}", secs, st.total_wanted_done,
 			st.total_wanted, st.num_peers, err.empty() ? "" : "; ", err);
+		std::vector<lt::peer_info> peers;
+		leech_handle.get_peer_info(peers);
+		for (const auto &p : peers)
+			*report += std::format("\n  peer {} flags {:x} source {:x} down {} up {} queue {} reqs {}", p.ip.address().to_string(),
+				static_cast<uint32_t>(p.flags), static_cast<uint32_t>(static_cast<std::uint8_t>(p.source)), p.total_download, p.total_upload,
+				p.download_queue_length, p.requests_in_buffer);
+		*report += std::format("\n  leech state {} seed state {}", static_cast<int>(st.state),
+			static_cast<int>(seed_handle.status().state));
+		for (const auto &l : g_alert_log)
+			*report += "\n  " + l;
 		return false;
 	}
 	// Close the leech's files before comparing (the console can't read some files another handle is writing).

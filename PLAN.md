@@ -112,7 +112,7 @@ Title ID `0x58514254` ("XQBT"); data in `hdd:\xqbittorrent\`; default downloads 
 - [x] `git init`; skeleton, LICENSE, README, `.gitmodules` (xsdk, imgui-xenon, wolfssl, qrcodegen, pugixml, …).
 - [x] Copy scripts/CMake/CI from xsyncthing, rename; reuse the existing `~/xsdk-gcc` toolchain.
 - [x] `gh repo create JuggyMcNutty/xqbittorrent --public`; topics (xbox360, qbittorrent, bittorrent, homebrew, xsdk).
-- [ ] Hello `.xex` builds and runs in Xenia/console.
+- [x] Hello `.xex` builds and runs in Xenia/console.
 ### Phase 1: Boost + libtorrent port (biggest risk)
 - [x] Fork `boost-xenon`: Asio poll reactor, loopback interrupter, config; build Asio echo test on console.
 - [x] `src/compat` shims; fork `libtorrent-xenon`, build without TLS; console test `.xex`: download a torrent from a
@@ -131,7 +131,7 @@ Title ID `0x58514254` ("XQBT"); data in `hdd:\xqbittorrent\`; default downloads 
 - [x] Screens per the UI section; file browser; XAM keyboard; QR; ui_shots screenshot tests in CI.
 ### Phase 5: Hardening and release
 - [x] Soak (many torrents, 200 peers, multi-GB on FATX/FAT32/exFAT), power-loss recovery (resume data), memory caps.
-- [ ] `docs/COMPAT.md` (supported vs qBittorrent: no IPv6, no search plugins, foreground only…); tag v0.1.0 with
+- [x] `docs/COMPAT.md` (supported vs qBittorrent: no IPv6, no search plugins, foreground only…); tag v0.1.0 with
       `.xex` + WebUI assets.
 
 ## Verification

@@ -8,7 +8,7 @@ target_compile_definitions(xqb_boost INTERFACE BOOST_ASIO_NO_DEPRECATED BOOST_AS
 # The POSIX names and calls xsdk hasn't got that Asio and libtorrent use (src/compat). Its headers go before xsdk's.
 add_library(xqb_compat INTERFACE)
 if(XSDK)
-	add_library(xqb_compat_impl STATIC "${CMAKE_SOURCE_DIR}/src/compat/socket_extra.c")
+	add_library(xqb_compat_impl STATIC "${CMAKE_SOURCE_DIR}/src/compat/socket_extra.c" "${CMAKE_SOURCE_DIR}/src/compat/inet.c")
 	target_include_directories(xqb_compat_impl SYSTEM BEFORE PUBLIC "${CMAKE_SOURCE_DIR}/src/compat/include")
 	target_compile_options(xqb_compat_impl PRIVATE -Wall -Wextra -Werror)
 	target_link_libraries(xqb_compat INTERFACE xqb_compat_impl)

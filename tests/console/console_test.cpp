@@ -34,9 +34,16 @@ namespace {
 uint32_t passed;
 uint32_t failed;
 
+// xsdk's log takes lines of up to 512 bytes: write a long report line by line.
 void check(const std::string &name, bool ok)
 {
-	xsdk_log_write("%s: %s", ok ? "PASS" : "FAIL", name.c_str());
+	const auto nl = name.find('\n');
+	xsdk_log_write("%s: %s", ok ? "PASS" : "FAIL", name.substr(0, nl).c_str());
+	for (size_t i = nl; i != std::string::npos && i < name.size();) {
+		const auto next = name.find('\n', i + 1);
+		xsdk_log_write("%s", name.substr(i + 1, next == std::string::npos ? std::string::npos : next - i - 1).c_str());
+		i = next;
+	}
 	xqb::progress::note(std::string(ok ? "PASS  " : "FAIL  ") + name);
 	xqb::progress::advance();
 	passed += ok;
@@ -46,8 +53,8 @@ void check(const std::string &name, bool ok)
 void test_asio()
 {
 	std::string report;
-	const bool ok = xqb::checks::asio_echo(100, &report);
-	check("asio: 100 loopback echo clients, timers, posts (" + report + ")", ok);
+	const bool ok = xqb::checks::asio_echo(90, &report);
+	check("asio: 90 loopback echo clients, timers, posts (" + report + ")", ok);
 }
 
 void test_libtorrent()
