@@ -31,6 +31,9 @@ include(cmake/libtorrent.cmake)
 add_library(xqb_core STATIC
 	src/api/http_server.cpp
 	src/core/engine_settings.cpp
+	src/core/fs_rules.cpp
+	src/core/preferences.cpp
+	src/core/session.cpp
 	src/core/sha256.cpp
 	src/core/version.cpp
 	src/net/http_client.cpp
@@ -48,7 +51,7 @@ target_link_libraries(xqb_core PUBLIC xqb_libtorrent xqb_wolfssl)
 
 if(XSDK)
 	add_library(xqb_platform STATIC src/platform/xsdk/platform.cpp src/platform/xsdk/console.cpp
-		src/platform/xsdk/addresses.cpp src/platform/xsdk/progress_screen.cpp)
+		src/platform/xsdk/addresses.cpp src/platform/xsdk/progress_screen.cpp src/platform/xsdk/volume.cpp)
 else()
 	add_library(xqb_platform STATIC src/platform/posix/platform.cpp src/platform/posix/addresses.cpp)
 	target_compile_definitions(xqb_platform PRIVATE XQB_SOURCE_DIR="${CMAKE_SOURCE_DIR}")

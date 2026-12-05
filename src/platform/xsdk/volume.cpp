@@ -1,11 +1,10 @@
-// The console's volumes: which file system a path is on, and the rules that follow (docs/COMPAT.md).
-//   FATX (the internal hard disk, memory units): 42-byte names, files under 4 GB, no permissions, 2 s mtimes
-//   FAT32 (USB drives as the dashboard formats them): 255-character names, files under 4 GB, 2 s mtimes
-//   exFAT (USB or hard disk through xsdk's plugin): 255-character names, no size limit, 10 ms mtimes
-#include <cstring>
+// The console's volumes: which file system a path is on, asked of the kernel (core/fs_rules.hpp has the rules).
+#include <cctype>
+#include <map>
+#include <mutex>
 #include <string>
 
-#include "core/fs.hpp"
+#include "core/fs_rules.hpp"
 #include "platform/platform.hpp"
 
 extern "C" {
@@ -13,8 +12,6 @@ extern "C" {
 }
 
 namespace xqb::fs {
-
-std::unique_ptr<Filesystem> open_posix_with_rules(const std::string &root, const VolumeRules &rules);
 
 namespace {
 
@@ -27,17 +24,15 @@ struct FsAttributeInformation {
 	char name[32];
 };
 
-// "hdd:/x/y" -> the kernel's view of the drive root, as xsdk resolves it (src/path.c).
-std::string device_root(const std::string &path)
+std::string drive_of(const std::string &path)
 {
 	const auto colon = path.find(':');
-	const std::string drive = colon == std::string::npos ? "game" : path.substr(0, colon);
-	return drive + ":\\";
+	return colon == std::string::npos ? "game" : path.substr(0, colon);
 }
 
-std::string fs_name(const std::string &path, int32_t *max_component)
+std::string fs_name(const std::string &drive, int32_t *max_component)
 {
-	std::string root = device_root(path);
+	std::string root = drive + ":\\";
 	ANSI_STRING name{ static_cast<uint16_t>(root.size()), static_cast<uint16_t>(root.size() + 1), root.data() };
 	OBJECT_ATTRIBUTES attrs{};
 	attrs.root_directory = OB_DOS_DEVICES;
@@ -53,52 +48,40 @@ std::string fs_name(const std::string &path, int32_t *max_component)
 	NtClose(h);
 	if (!NT_SUCCESS(st))
 		return "";
-	*max_component = static_cast<int32_t>(info.component_name_max_length);
+	*max_component = info.component_name_max_length;
 	const uint32_t n = info.name_length < sizeof info.name ? info.name_length : sizeof info.name;
 	return std::string(info.name, n);
 }
 
 } // namespace
 
-VolumeRules console_rules(const std::string &path)
+VolumeRules rules_for(const std::string &path)
 {
+	static std::mutex mu;
+	static std::map<std::string, VolumeRules> cache;
+	const std::string drive = drive_of(path);
+	std::lock_guard lock(mu);
+	if (auto it = cache.find(drive); it != cache.end())
+		return it->second;
 	int32_t max_component = 0;
-	std::string type = fs_name(path, &max_component);
+	std::string type = fs_name(drive, &max_component);
 	for (auto &c : type)
 		c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
-	const std::string drive = path.substr(0, path.find(':'));
-	if (type.empty())
-		type = (drive.starts_with("usb")) ? "FAT32" : "FATX";
 	VolumeRules r;
-	r.keeps_permissions = false;
-	r.supports_symlinks = false;
-	r.case_insensitive = true;
-	r.forbidden_chars = R"(<>:"\|?*)";
-	if (type.find("EXFAT") != std::string::npos) {
-		r.type = "exfat";
-		r.max_name_bytes = 255;
-		r.mtime_window_ns = 10000000LL;
-	} else if (type.find("FAT32") != std::string::npos || (type == "FAT" && drive.starts_with("usb"))) {
-		r.type = "fat32";
-		r.max_name_bytes = 255;
-		r.max_file_size = 0xFFFFFFFFLL;
-		r.mtime_window_ns = 2000000000LL;
-	} else {
-		r.type = "fatx";
-		r.max_name_bytes = 42;
-		r.max_file_size = 0xFFFFFFFFLL;
-		r.mtime_window_ns = 2000000000LL;
-	}
+	if (type.find("EXFAT") != std::string::npos)
+		r = rules_named("exfat");
+	else if (type.find("FAT32") != std::string::npos || (type.empty() && drive.starts_with("usb")) ||
+		(type == "FAT" && drive.starts_with("usb")))
+		r = rules_named("fat32");
+	else
+		r = rules_named("fatx");
 	if (max_component > 0 && static_cast<size_t>(max_component) < r.max_name_bytes)
 		r.max_name_bytes = static_cast<size_t>(max_component);
-	platform::log("volume: " + path + " is " + r.type + " (kernel says \"" + type + "\", names up to " +
-		std::to_string(r.max_name_bytes) + ")");
+	platform::log("volume: " + drive + ": is " + r.type + " (kernel says \"" + type + "\", names up to " +
+			std::to_string(r.max_name_bytes) + ")",
+		platform::LogType::info);
+	cache[drive] = r;
 	return r;
-}
-
-std::unique_ptr<Filesystem> open_console(const std::string &path)
-{
-	return open_posix_with_rules(path, console_rules(path));
 }
 
 } // namespace xqb::fs

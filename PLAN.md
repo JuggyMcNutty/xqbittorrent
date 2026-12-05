@@ -120,7 +120,7 @@ Title ID `0x58514254` ("XQBT"); data in `hdd:\xqbittorrent\`; default downloads 
 - [x] wolfSSL OpenSSL-compat build; HTTPS tracker + SSL check on console.
 - [x] Measure throughput/memory on console; tune settings defaults.
 ### Phase 2: App layer (host-first)
-- [ ] Session, resume data, preferences, categories/tags, queueing/limits, watch folders, fs rules (FATX renames).
+- [x] Session, resume data, preferences, categories/tags, queueing/limits, watch folders, fs rules (FATX renames).
 - [ ] RSS + auto-downloader (pugixml), torrent creator.
 - [ ] Unit tests (fs name shortening, rule matching, maindata diff) + docker interop vs stock qbittorrent-nox.
 ### Phase 3: WebUI + API v2
