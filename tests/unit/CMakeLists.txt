@@ -1,5 +1,5 @@
 # Host unit tests: a minimal self-contained runner, so tests need no third-party framework.
-add_executable(xqb_unit_tests main.cpp test_version.cpp test_asio.cpp test_libtorrent.cpp)
+add_executable(xqb_unit_tests main.cpp test_version.cpp test_asio.cpp test_libtorrent.cpp test_tls.cpp)
 target_link_libraries(xqb_unit_tests PRIVATE xqb_checks xqb_platform xqb_core xqb_platform)
 target_compile_options(xqb_unit_tests PRIVATE ${XQB_WARNINGS})
 add_test(NAME unit COMMAND xqb_unit_tests)
@@ -22,6 +22,7 @@ target_include_directories(xqb_libtorrent_xsdk_reactor PRIVATE ${CMAKE_SOURCE_DI
 target_compile_definitions(xqb_libtorrent_xsdk_reactor PUBLIC $<TARGET_PROPERTY:xqb_libtorrent,INTERFACE_COMPILE_DEFINITIONS>
 	PRIVATE TORRENT_BUILDING_LIBRARY)
 target_compile_options(xqb_libtorrent_xsdk_reactor PRIVATE -w)
-target_link_libraries(xqb_libtorrent_xsdk_reactor PUBLIC xqb_boost_asio_xsdk_reactor)
+target_link_libraries(xqb_libtorrent_xsdk_reactor PUBLIC xqb_boost_asio_xsdk_reactor xqb_wolfssl)
+target_include_directories(xqb_libtorrent_xsdk_reactor SYSTEM PUBLIC ${CMAKE_SOURCE_DIR}/third_party/wolfssl/wolfssl)
 target_sources(xqb_unit_tests_xsdk_reactor PRIVATE test_libtorrent.cpp)
 target_link_libraries(xqb_unit_tests_xsdk_reactor PRIVATE xqb_libtorrent_xsdk_reactor)

@@ -7,7 +7,7 @@ set(XQB_WOLFSSL_CONFIG "${CMAKE_SOURCE_DIR}/third_party/wolfssl-config")
 file(GLOB xqb_wolfcrypt_sources "${XQB_WOLFSSL_DIR}/wolfcrypt/src/*.c")
 # misc.c is included by the other sources; evp.c by ssl.c; the rest are FIPS or async builds.
 list(FILTER xqb_wolfcrypt_sources EXCLUDE REGEX
-	"/(evp|misc|selftest|fips|fips_test|wolfcrypt_first|wolfcrypt_last|async)\\.c$")
+	"/(evp|evp_pk|misc|selftest|fips|fips_test|wolfcrypt_first|wolfcrypt_last|async)\\.c$")
 file(GLOB xqb_wolfssl_sources "${XQB_WOLFSSL_DIR}/src/*.c")
 # These are #included by ssl.c.
 list(FILTER xqb_wolfssl_sources EXCLUDE REGEX
@@ -18,6 +18,8 @@ target_include_directories(xqb_wolfssl SYSTEM PUBLIC "${XQB_WOLFSSL_DIR}" "${XQB
 target_compile_definitions(xqb_wolfssl PUBLIC WOLFSSL_USER_SETTINGS)
 if(XSDK)
 	target_sources(xqb_wolfssl PRIVATE "${XQB_WOLFSSL_CONFIG}/seed_xsdk.c")
+	# The OpenSSL layer names IPv6 types even where they go unused; src/compat has them.
+	target_link_libraries(xqb_wolfssl PUBLIC xqb_compat)
 	# The console's newlib is strict about some of wolfSSL's casts; keep warnings visible but not fatal here.
 	target_compile_options(xqb_wolfssl PRIVATE -w)
 else()

@@ -1,5 +1,6 @@
 /* wolfSSL settings for xqbittorrent on the Xbox 360 (xsdk) and on the host.
- * TLS 1.3 + 1.2, Ed25519/ECDSA-P256/RSA, AES-GCM, ChaCha20-Poly1305, SHA-2, X.509 generation. */
+ * TLS 1.3 + 1.2, Ed25519/ECDSA-P256/RSA, AES-GCM, ChaCha20-Poly1305, SHA-2, X.509 generation, and the OpenSSL
+ * compatibility layer that Boost.Asio's ssl and libtorrent use (HTTPS trackers and web seeds, SSL torrents). */
 #ifndef XQB_WOLFSSL_USER_SETTINGS_H
 #define XQB_WOLFSSL_USER_SETTINGS_H
 
@@ -90,12 +91,26 @@
 /* --- Off --- */
 #define NO_DSA
 #define NO_RC4
-#define NO_MD4
 #define NO_DES3
 #define NO_PSK
-#define NO_PWDBASED
+#define HAVE_PKCS8 /* OPENSSL_ALL needs PKCS#8 and password-based keys */
 #define WOLFSSL_NO_SHAKE128
 #define WOLFSSL_NO_SHAKE256
+
+/* --- OpenSSL compatibility (as wolfSSL's --enable-asio sets it) --- */
+#define OPENSSL_EXTRA
+#define OPENSSL_ALL
+#define WOLFSSL_ASIO
+#define ASIO_USE_WOLFSSL
+#define BOOST_ASIO_USE_WOLFSSL
+#define HAVE_EX_DATA
+#define SSL_TXT_TLSV1_2
+#define OPENSSL_NO_SSL2
+#define OPENSSL_NO_SSL3
+#define WOLFSSL_SYS_CA_CERTS_OFF
+#define WOLFSSL_CERT_NAME_ALL
+/* libtorrent hashes with SHA-1 (v1 torrents) through it too */
+#define WOLFSSL_SHA1
 
 /* --- Misc --- */
 #define WOLFSSL_SMALL_STACK      /* 1 MB thread stacks on the console; keep big buffers on the heap */

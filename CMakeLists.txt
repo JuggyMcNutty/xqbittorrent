@@ -23,8 +23,8 @@ if(XSDK)
 	xsdk_add_xex(xqb-hello TITLE_ID 0x58514248 NAME "xqbittorrent hello" VERSION ${PROJECT_VERSION}.0)
 endif()
 
-include(cmake/wolfssl.cmake)
 include(cmake/boost.cmake)
+include(cmake/wolfssl.cmake)
 include(cmake/libtorrent.cmake)
 
 # The portable core: no xsdk calls, builds on the host and the console alike.
@@ -56,13 +56,13 @@ target_link_libraries(xqb_platform PUBLIC xqb_core)
 target_compile_options(xqb_platform PRIVATE ${XQB_WARNINGS})
 
 # The engine checks shared by the host unit tests and the console test title (tests/checks).
-add_library(xqb_checks STATIC tests/checks/asio_check.cpp tests/checks/lt_check.cpp)
-target_link_libraries(xqb_checks PUBLIC xqb_libtorrent xqb_boost_asio)
+add_library(xqb_checks STATIC tests/checks/asio_check.cpp tests/checks/lt_check.cpp tests/checks/tls_check.cpp)
+target_link_libraries(xqb_checks PUBLIC xqb_libtorrent xqb_boost_asio xqb_core)
 target_compile_options(xqb_checks PRIVATE ${XQB_WARNINGS})
 
 if(XSDK)
 	add_executable(xqb-console-test tests/console/console_test.cpp)
-	target_link_libraries(xqb-console-test PRIVATE xqb_checks xqb_platform xqb_core xqb_platform)
+	target_link_libraries(xqb-console-test PRIVATE xqb_checks xqb_wolfcrypt_test xqb_platform xqb_core xqb_platform)
 	target_compile_options(xqb-console-test PRIVATE ${XQB_WARNINGS})
 	xsdk_add_xex(xqb-console-test TITLE_ID 0x58514254 NAME "xqbittorrent tests" VERSION ${PROJECT_VERSION}.0)
 endif()

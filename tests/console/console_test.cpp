@@ -6,7 +6,9 @@
 //   2. libtorrent over loopback: 64 MB seeded by one session and downloaded by another, on the hard disk
 //      (hdd:/xqbt-test), compared byte for byte; then 3 GB, to cross the 2 GB and FAT32-adjacent offsets, unless
 //      skip-big.txt is beside the .xex
-//   3. if seed.txt is beside the .xex: its first line is a magnet link or a .torrent path (game:/...), the optional
+//   3. wolfCrypt's own test suite (skip with skip-wolfcrypt.txt), then TLS through Boost.Asio's ssl on wolfSSL:
+//      a loopback handshake, and an HTTPS GET from torrent.ubuntu.com verified against game:/cacert.pem
+//   4. if seed.txt is beside the .xex: its first line is a magnet link or a .torrent path (game:/...), the optional
 //      second line a peer "ip:port" (a PC seeding on the LAN). Downloads it to hdd:/xqbt-test/download with DHT, LSD
 //      and trackers on, for up to 10 minutes.
 #include <chrono>
@@ -18,6 +20,10 @@
 
 #include "../checks/asio_check.hpp"
 #include "../checks/lt_check.hpp"
+#include "../checks/tls_check.hpp"
+
+#include <wolfssl/wolfcrypt/settings.h>
+#include <wolfcrypt/test/test.h>
 #include "core/version.hpp"
 #include "platform/progress.hpp"
 #include "platform/xsdk/progress_screen.hpp"
@@ -56,6 +62,24 @@ void test_libtorrent()
 	}
 }
 
+void test_tls()
+{
+	if (!std::ifstream("game:/skip-wolfcrypt.txt")) {
+		xqb::progress::phase("wolfCrypt's test suite (about a minute)", 0, "checks");
+		const auto start = std::chrono::steady_clock::now();
+		const int ret = wolfcrypt_test(nullptr);
+		const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start)
+							.count();
+		check(std::format("wolfCrypt's test suite (returned {}, {} ms)", ret, ms), ret == 0);
+	}
+	xqb::progress::phase("TLS: Boost.Asio ssl on wolfSSL", 0, "checks");
+	std::string report;
+	bool ok = xqb::checks::tls_loopback(&report);
+	check("tls: loopback handshake and echo (" + report + ")", ok);
+	ok = xqb::checks::tls_https_get("torrent.ubuntu.com", "/", "game:/cacert.pem", &report);
+	check("tls: HTTPS GET, chain and name verified (" + report + ")", ok);
+}
+
 void test_download()
 {
 	std::ifstream in("game:/seed.txt");
@@ -82,6 +106,7 @@ int main()
 	test_asio();
 	xqb::progress::phase("libtorrent: 64 MB over loopback", 0, "checks");
 	test_libtorrent();
+	test_tls();
 	test_download();
 	xsdk_log_write("checks: %u passed, %u failed", (unsigned)passed, (unsigned)failed);
 	xqb::progress::note(std::format("{} passed, {} failed", passed, failed));
