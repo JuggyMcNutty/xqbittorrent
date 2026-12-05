@@ -1,0 +1,16 @@
+[submodule "third_party/xsdk"]
+	path = third_party/xsdk
+	url = https://github.com/xenosworks/xsdk
+[submodule "third_party/imgui"]
+	path = third_party/imgui
+	url = https://github.com/xenosworks/imgui-xenon
+	branch = xenon
+[submodule "third_party/wolfssl"]
+	path = third_party/wolfssl
+	url = https://github.com/wolfSSL/wolfssl
+[submodule "third_party/qrcodegen"]
+	path = third_party/qrcodegen
+	url = https://github.com/nayuki/QR-Code-generator
+[submodule "third_party/pugixml"]
+	path = third_party/pugixml
+	url = https://github.com/zeux/pugixml
