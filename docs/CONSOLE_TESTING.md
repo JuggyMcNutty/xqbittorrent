@@ -36,7 +36,8 @@ Logs in `results/2026-12-05-console/`.
 - [x] `xqb-bench.xex`: SHA-1 135 MB/s (kernel 155), SHA-256 41 MB/s, HDD 75 MB/s write / 145 MB/s read, loopback TCP
       102 MB/s. On FATX, opening a big file and seeking far costs 24-48 ms past 1 GB, hence libtorrent-xenon's
       open-file cache (the 2.3 GB transfer went from 0.16 to 3.1 MB/s)
-- [ ] check 4 against a PC seeding on the LAN (`seed.txt`), then a public magnet (DHT). Not run: it needs a seeder
+- [x] downloads from a PC seeding on the LAN and from public peers through the DHT: done by the app itself
+      (`tools/hw_app.py`, below). `xqb-console-test`'s own check 4 (`seed.txt`) still hasn't been run
 - [x] LSD: XAM delivers no multicast (the group join fails, "Protocol not available"); LSD is off on the console
 - [x] `xqb-soak.xex` (2026-12-06): 40 torrents x 16 MB over loopback to `hdd:` in 660 s (1.0 MB/s), every file
       checked, and after a restart all 40 back complete from `BT_backup`. Free memory went from 442 MB to 435 MB at
