@@ -1,6 +1,7 @@
 [submodule "third_party/xsdk"]
 	path = third_party/xsdk
-	url = https://github.com/xenosworks/xsdk
+	url = https://github.com/JuggyMcNutty/xsdk
+	branch = main
 [submodule "third_party/imgui"]
 	path = third_party/imgui
 	url = https://github.com/xenosworks/imgui-xenon

@@ -61,8 +61,8 @@ tests/interop/gui_check.py --xqb build-host/xqbittorrent        # needs Playwrig
 
 ## Dependencies
 
-Submodules: [xsdk](https://github.com/xenosworks/xsdk), [imgui-xenon](https://github.com/xenosworks/imgui-xenon),
-wolfSSL 5.9.4, qrcodegen, pugixml, and two ports made for this project:
+Submodules: xsdk, [imgui-xenon](https://github.com/xenosworks/imgui-xenon), wolfSSL 5.9.4, qrcodegen, pugixml, and
+two ports made for this project:
 
 - [boost-xenon](https://github.com/JuggyMcNutty/boost-xenon): Boost 1.90's headers with Boost.Asio on xsdk
   (poll-backed select reactor, loopback-socket interrupter, no signals or pipes)
@@ -72,6 +72,22 @@ wolfSSL 5.9.4, qrcodegen, pugixml, and two ports made for this project:
 
 Both forks are submodules on their `xenon` branches. A change to one is committed and pushed there first, then the
 submodule pointer here (`git add third_party/<fork>`).
+
+xsdk comes from our fork, [JuggyMcNutty/xsdk](https://github.com/JuggyMcNutty/xsdk), whose `main` is upstream's
+([xenosworks/xsdk](https://github.com/xenosworks/xsdk)) plus fixes found here and sent upstream as pull requests. Keep it
+merged with upstream; in `third_party/xsdk` the fork is `origin` and xenosworks `upstream`:
+
+```sh
+git -C third_party/xsdk fetch upstream
+git -C third_party/xsdk merge upstream/main      # then push to origin main, rebuild, test, git add third_party/xsdk
+```
+
+A fix goes on a branch from `upstream/main`, is pushed to the fork and proposed upstream (`gh pr create --repo
+xenosworks/xsdk`), and is merged into the fork's `main` for our use until upstream has it. Open:
+[xenosworks/xsdk#10](https://github.com/xenosworks/xsdk/pull/10), thread_local destructors run before their storage is
+freed.
+
+A clone from before the switch needs `git submodule sync third_party/xsdk` once.
 
 `src/compat` fills the POSIX gaps they need on xsdk (`sys/ioctl.h`, `sys/uio.h`, `sendmsg`/`recvmsg`, `getnameinfo`,
 `inet_pton`/`inet_ntop` for IPv6 text, IPv6 types, ...). Its headers shadow xsdk's (`#include_next`): after adding a
