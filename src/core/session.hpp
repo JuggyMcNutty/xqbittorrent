@@ -268,6 +268,7 @@ private:
 	TorrentInfo describe(const Torrent &t) const;
 	void touch() { generation_++; }
 	std::string resume_dir() const;
+	std::string backup_stem(const std::string &id) const;
 
 	std::string data_dir_;
 	Preferences &prefs_;

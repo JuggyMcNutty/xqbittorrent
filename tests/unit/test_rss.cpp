@@ -191,6 +191,43 @@ TEST(rss_manager_tree_operations)
 	std::filesystem::remove_all(dir);
 }
 
+// On FATX (42-byte names) a feed's "{uid}.json" (43, 47 while it's written) becomes its 32 hex digits.
+TEST(rss_articles_file_fits_fatx)
+{
+	const auto dir = std::filesystem::temp_directory_path() / "xqb-rss-fatx";
+	std::filesystem::remove_all(dir);
+	std::filesystem::create_directories(dir);
+	setenv("XQB_FS_RULES", "fatx", 1);
+	xqb::Preferences prefs((dir / "preferences.json").string());
+	prefs.set({ { "listen_port", 0 }, { "dht", false }, { "lsd", false }, { "upnp", false } });
+	xqb::Session session(dir.string(), prefs);
+	std::string error;
+	CHECK(session.start(&error));
+	{
+		Manager m(dir.string(), prefs, session);
+		m.start();
+		CHECK(m.add_feed("http://127.0.0.1:1/a.xml", "A", 0, &error));
+		CHECK(m.set_feed_url("A", "http://127.0.0.1:1/b.xml", &error));
+		m.stop();
+	}
+	size_t files = 0;
+	for (const auto &e : std::filesystem::directory_iterator(dir / "rss" / "articles")) {
+		CHECK(e.path().filename().string().size() <= 42);
+		files++;
+	}
+	CHECK_EQ(files, 1u);
+	{
+		Manager m(dir.string(), prefs, session);
+		m.start();
+		CHECK(m.remove_item("A", &error));
+		m.stop();
+	}
+	CHECK(std::filesystem::is_empty(dir / "rss" / "articles"));
+	unsetenv("XQB_FS_RULES");
+	session.stop();
+	std::filesystem::remove_all(dir);
+}
+
 TEST(creator_makes_a_torrent)
 {
 	const auto dir = std::filesystem::temp_directory_path() / "xqb-creator";

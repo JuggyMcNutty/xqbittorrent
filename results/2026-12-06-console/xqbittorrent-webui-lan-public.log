@@ -1,0 +1,95 @@
+log: game:\xqbittorrent.log
+log: named after \Device\Harddisk0\Partition1\Apps\xqbittorrent\xqbittorrent.xex
+log: also over UDP to 192.168.1.125:7371
+xqbittorrent: xqbittorrent v0.1.0 starting
+display: 1280x720 scaled to the 1920x1080 output
+display: the line counter reached 720 after 28852 us
+PASS: xqbittorrent: xsdk_gpu_open
+display: 1280x720 scaled to the 1920x1080 output
+display: the line counter reached 720 after 27942 us
+PASS: xqbittorrent: xsdk_present_open
+PASS: xqbittorrent: ImGui_ImplXsdk_Init
+xqbittorrent v0.1.0 starting; data in hdd:/xqbittorrent
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\preferences.json) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\session.state) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\categories.json) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\tags.json) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\stats.json) failed: 0xC0000034
+session: started with 0 torrents
+successfully listening on [TCP] 0.0.0.0:6881
+successfully listening on [uTP] 0.0.0.0:6881
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\rss\feeds.json) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\rss\download_rules.json) failed: 0xC0000034
+The WebUI administrator username is: admin
+The WebUI administrator password was not set. A temporary password is provided for this session: V0ME1JAP4
+WebUI: listening on port 8080
+PASS: xqbittorrent: the session starts
+xqbittorrent: up 0 s, frame 0
+PASS: xqbittorrent: the first UI frame was presented
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\clientdata.json) failed: 0xC0000034
+volume: hdd: is fatx (kernel says "", names up to 42)
+session: 3 file names of "LAN payload with a name longer than FATX's forty-two characters" shortened to fit fatx
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\5f794bf55f80377452965ff1ef3f51ce4e43ed8c.torrent.tmp) failed: 0xC0000033
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\5f794bf55f80377452965ff1ef3f51ce4e43ed8c.fastresume.tmp) failed: 0xC0000033
+Added new torrent. Torrent: "LAN payload with a name longer than FATX's forty-two characters"
+open: NtCreateFile(\Device\Harddisk0\Partition1\Downloads\LAN payload with a name longer than~4b7e8c\payload.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\Downloads\LAN payload with a name longer than~4b7e8c\small file.txt) failed: 0xC0000034
+Torrent download finished. Torrent: "LAN payload with a name longer than FATX's forty-two characters"
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\5f794bf55f80377452965ff1ef3f51ce4e43ed8c.torrent.tmp) failed: 0xC0000033
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\5f794bf55f80377452965ff1ef3f51ce4e43ed8c.fastresume.tmp) failed: 0xC0000033
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\5f794bf55f80377452965ff1ef3f51ce4e43ed8c.torrent.tmp) failed: 0xC0000033
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\5f794bf55f80377452965ff1ef3f51ce4e43ed8c.fastresume.tmp) failed: 0xC0000033
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\e75a1a6b922815d64cfa9b8904208d3a85143495.torrent.tmp) failed: 0xC0000033
+Added new torrent. Torrent: "debian-13.8.0-amd64-netinst.iso"
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\e75a1a6b922815d64cfa9b8904208d3a85143495.fastresume.tmp) failed: 0xC0000033
+open: NtCreateFile(\Device\Harddisk0\Partition1\Downloads\debian-13.8.0-amd64-netinst.iso) failed: 0xC0000034
+debian-13.8.0-amd64-netinst.iso url seed (https://cdimage.debian.org/cdimage/archive/13.8.0/amd64/iso-cd/debian-13.8.0-amd64-netinst.iso) failed: Success
+xqbittorrent: up 72 s, frame 3600
+debian-13.8.0-amd64-netinst.iso (http://bttracker.debian.org:6969/announce)[0.0.0.0:6881] v1 I/O error "" (1)
+debian-13.8.0-amd64-netinst.iso (http://bttracker.debian.org:6969/announce)[0.0.0.0:6881] v1 I/O error "" (2)
+xqbittorrent: up 134 s, frame 7200
+debian-13.8.0-amd64-netinst.iso (http://bttracker.debian.org:6969/announce)[0.0.0.0:6881] v1 I/O error "" (3)
+xqbittorrent: up 196 s, frame 10800
+xqbittorrent: up 258 s, frame 14400
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\5f794bf55f80377452965ff1ef3f51ce4e43ed8c.torrent.tmp) failed: 0xC0000033
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\5f794bf55f80377452965ff1ef3f51ce4e43ed8c.fastresume.tmp) failed: 0xC0000033
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\e75a1a6b922815d64cfa9b8904208d3a85143495.torrent.tmp) failed: 0xC0000033
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\e75a1a6b922815d64cfa9b8904208d3a85143495.fastresume.tmp) failed: 0xC0000033
+xqbittorrent: up 320 s, frame 18000
+xqbittorrent: up 382 s, frame 21600
+xqbittorrent: up 443 s, frame 25200
+xqbittorrent: up 505 s, frame 28800
+Torrent download finished. Torrent: "debian-13.8.0-amd64-netinst.iso"
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\e75a1a6b922815d64cfa9b8904208d3a85143495.torrent.tmp) failed: 0xC0000033
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\e75a1a6b922815d64cfa9b8904208d3a85143495.fastresume.tmp) failed: 0xC0000033
+unlink: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\5f794bf55f80377452965ff1ef3f51ce4e43ed8c.fastresume) failed: 0xC0000033
+unlink: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\5f794bf55f80377452965ff1ef3f51ce4e43ed8c.torrent) failed: 0xC0000033
+Removed torrent and deleted its content. Torrent: "LAN payload with a name longer than FATX's forty-two characters"
+unlink: NtCreateFile(\Device\Harddisk0\Partition1\Downloads\LAN payload with a name longer than~4b7e8c\.pad\63736) failed: 0xC000003A
+unlink: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\e75a1a6b922815d64cfa9b8904208d3a85143495.fastresume) failed: 0xC0000033
+unlink: NtCreateFile(\Device\Harddisk0\Partition1\Downloads\LAN payload with a name longer than~4b7e8c\.pad) failed: 0xC0000034
+unlink: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\BT_backup\e75a1a6b922815d64cfa9b8904208d3a85143495.torrent) failed: 0xC0000033
+unlink: NtCreateFile(\Device\Harddisk0\Partition1\Downloads\.5f794bf55f80377452965ff1ef3f51ce4e43ed8c.parts) failed: 0xC0000033
+Removed torrent and deleted its content. Torrent: "debian-13.8.0-amd64-netinst.iso"
+unlink: NtCreateFile(\Device\Harddisk0\Partition1\Downloads\.e75a1a6b922815d64cfa9b8904208d3a85143495.parts) failed: 0xC0000033
+ -  torrent deletion failed: Invalid argument
+ -  torrent deletion failed: Invalid argument
+xqbittorrent: shutdown requested from the WebUI
+stopping: WebUI
+stopping: RSS
+stopping: torrent creator
+stopping: session
+session: stopping: alert thread
+session: stopping: DHT state
+session: stopping: pause
+session: stopping: libtorrent's session
+session: stopped
+stopped
+xqbittorrent: stopped in 1730 ms
+PASS: xqbittorrent: the session stops and saves resume data
+xqbittorrent: teardown: ImGui
+xqbittorrent: teardown: present
+xqbittorrent: teardown: GPU
+xqbittorrent: teardown: done
+checks: 6 passed, 0 failed
+exit: status 0

@@ -252,6 +252,16 @@ Session::~Session() { stop(); }
 
 std::string Session::resume_dir() const { return data_dir_ + "/BT_backup"; }
 
+// BT_backup's file name for a torrent: its ID, as qBittorrent names them, unless the volume can't hold
+// "<id>.fastresume.tmp" (FATX's 42 bytes: 40 + 15). Then the ID's first hex digits, as many as fit (27, 108 bits);
+// loading takes the full ID from the resume data, not the name.
+std::string Session::backup_stem(const std::string &id) const
+{
+	constexpr size_t kLongestSuffix = std::string_view(".fastresume.tmp").size();
+	const size_t limit = fs::rules_for(resume_dir()).max_name_bytes;
+	return id.size() + kLongestSuffix <= limit ? id : id.substr(0, limit - kLongestSuffix);
+}
+
 // Local peer discovery needs multicast, which XAM doesn't give titles: its start fails ("Protocol not available").
 bool Session::lsd_supported()
 {
@@ -701,7 +711,7 @@ void Session::write_resume(const std::string &id, const lt::add_torrent_params &
 				dict.erase(it);
 			}
 		}
-		write_file_atomic(resume_dir() + "/" + id + ".torrent", bencode_str(metadata));
+		write_file_atomic(resume_dir() + "/" + backup_stem(id) + ".torrent", bencode_str(metadata));
 	}
 	std::lock_guard lock(mu_);
 	data["qBt-ratioLimit"] = static_cast<int64_t>(t->ratio_limit * 1000);
@@ -729,7 +739,7 @@ void Session::write_resume(const std::string &id, const lt::add_torrent_params &
 	for (const auto &[idx, name] : t->display_names)
 		names[std::to_string(idx)] = name;
 	data["xqb-displayNames"] = names;
-	write_file_atomic(resume_dir() + "/" + id + ".fastresume", bencode_str(data));
+	write_file_atomic(resume_dir() + "/" + backup_stem(id) + ".fastresume", bencode_str(data));
 }
 
 void Session::save_resume(Torrent &t, bool flush)
@@ -750,7 +760,7 @@ void Session::load_saved()
 		if (e.path().extension() == ".fastresume")
 			files.push_back(e.path());
 	for (const auto &path : files) {
-		const std::string id = path.stem().string();
+		const std::string stem = path.stem().string();
 		const std::string buf = read_file(path);
 		lt::error_code lec;
 		lt::add_torrent_params atp =
@@ -759,12 +769,15 @@ void Session::load_saved()
 			platform::log("session: can't read " + path.string() + ": " + lec.message(), platform::LogType::warning);
 			continue;
 		}
-		const stdfs::path torrent_file = resume_dir() + "/" + id + ".torrent";
+		const stdfs::path torrent_file = resume_dir() + "/" + stem + ".torrent";
 		if (stdfs::exists(torrent_file, ec)) {
 			auto ti = std::make_shared<lt::torrent_info>(torrent_file.string(), lec);
 			if (!lec)
 				atp.ti = ti;
 		}
+		// The ID from what the data says, as the name may be a shortened one (backup_stem).
+		const lt::info_hash_t hashes = atp.ti ? atp.ti->info_hashes() : atp.info_hashes;
+		const std::string id = hashes.has_v1() || hashes.has_v2() ? to_hex_id(hashes) : stem;
 		auto t = std::make_shared<Torrent>();
 		t->id = id;
 		lt::bdecode_node root;
@@ -1878,8 +1891,8 @@ void Session::remove(const Ids &ids, bool delete_files)
 		const std::string name = t->status.name;
 		session_->remove_torrent(t->handle, delete_files ? lt::session::delete_files : lt::remove_flags_t{});
 		std::error_code ec;
-		stdfs::remove(resume_dir() + "/" + t->id + ".fastresume", ec);
-		stdfs::remove(resume_dir() + "/" + t->id + ".torrent", ec);
+		stdfs::remove(resume_dir() + "/" + backup_stem(t->id) + ".fastresume", ec);
+		stdfs::remove(resume_dir() + "/" + backup_stem(t->id) + ".torrent", ec);
 		{
 			std::lock_guard lock(mu_);
 			torrents_.erase(t->id);

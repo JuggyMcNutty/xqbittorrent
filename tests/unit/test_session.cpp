@@ -182,6 +182,51 @@ TEST(session_watch_folder_adds_torrents)
 	s.stop();
 }
 
+// FATX holds names of at most 42 bytes: BT_backup's "<40 hex>.fastresume" (51) and ".torrent" (48) are shortened, and a
+// restart still finds the torrent under its full ID.
+TEST(session_fatx_resume_data_survives_a_restart)
+{
+	TempDir dir("xqb-session-fatx-resume");
+	setenv("XQB_FS_RULES", "fatx", 1);
+	std::string id;
+	{
+		xqb::Preferences prefs((dir.path / "preferences.json").string());
+		prefs.set({ { "save_path", (dir.path / "dl").string() }, { "listen_port", 0 }, { "dht", false },
+			{ "lsd", false }, { "upnp", false } });
+		xqb::Session s(dir.path.string(), prefs);
+		std::string error;
+		CHECK(s.start(&error));
+		xqb::AddParams p;
+		p.torrent_data = make_torrent(dir.path / "src", { { "a.bin", 50000 } });
+		p.stopped = true;
+		p.tags = { "kept" };
+		id = *s.add(p, &error);
+		CHECK_EQ(id.size(), 40u);
+		s.stop();
+	}
+	size_t backups = 0;
+	for (const auto &e : stdfs::directory_iterator(dir.path / "BT_backup")) {
+		CHECK(e.path().filename().string().size() <= 42);
+		backups++;
+	}
+	CHECK_EQ(backups, 2u);
+	{
+		xqb::Preferences prefs((dir.path / "preferences.json").string());
+		prefs.load();
+		xqb::Session s(dir.path.string(), prefs);
+		std::string error;
+		CHECK(s.start(&error));
+		auto t = s.torrent(id);
+		CHECK(t.has_value());
+		if (t)
+			CHECK(t->tags.contains("kept"));
+		s.remove({ id }, false);
+		s.stop();
+	}
+	CHECK(stdfs::is_empty(dir.path / "BT_backup"));
+	unsetenv("XQB_FS_RULES");
+}
+
 TEST(session_fatx_rules_shorten_long_names)
 {
 	TempDir dir("xqb-session-fatx");

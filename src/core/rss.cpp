@@ -14,6 +14,7 @@
 
 #include <pugixml.hpp>
 
+#include "core/fs_rules.hpp"
 #include "core/preferences.hpp"
 #include "core/session.hpp"
 #include "net/http_client.hpp"
@@ -587,6 +588,20 @@ bool write_file(const std::string &path, const std::string &data)
 	return !ec;
 }
 
+// A feed's articles file: "<uid>.json", as qBittorrent names it, unless the volume can't hold "<uid>.json.tmp"
+// ("{8-4-4-4-12}" is 38 bytes, so 47 with both suffixes; FATX holds 42). Then the uid's 32 hex digits alone.
+std::string articles_name(const std::string &dir, const std::string &uid)
+{
+	constexpr size_t kSuffixes = std::string_view(".json.tmp").size();
+	if (uid.size() + kSuffixes <= xqb::fs::rules_for(dir).max_name_bytes)
+		return uid + ".json";
+	std::string hex;
+	for (char c : uid)
+		if (std::isxdigit(static_cast<unsigned char>(c)))
+			hex.push_back(c);
+	return hex + ".json";
+}
+
 bool is_feed(const json &item) { return item.is_object() && item.contains("uid") && item["uid"].is_string(); }
 
 } // namespace
@@ -635,7 +650,7 @@ void Manager::load()
 		f.url = item->value("url", "");
 		f.refresh_interval_s = item->value("refreshInterval", int64_t{ 0 });
 		try {
-			const std::string text = read_file(dir_ + "/articles/" + f.uid + ".json");
+			const std::string text = read_file(dir_ + "/articles/" + articles_name(dir_ + "/articles", f.uid));
 			if (!text.empty())
 				for (const auto &a : json::parse(text))
 					f.articles.push_back(Article::from_json(a));
@@ -666,7 +681,7 @@ void Manager::save_articles(const FeedState &f) const
 		j["date"] = a.date; // stored as a number; the API formats it
 		arr.push_back(j);
 	}
-	write_file(dir_ + "/articles/" + f.uid + ".json", arr.dump());
+	write_file(dir_ + "/articles/" + articles_name(dir_ + "/articles", f.uid), arr.dump());
 }
 
 void Manager::save_rules() const
@@ -842,7 +857,7 @@ bool Manager::remove_item(const std::string &path, std::string *error)
 		const std::string uid = (*f)["uid"];
 		feeds_.erase(uid);
 		std::error_code ec;
-		stdfs::remove(dir_ + "/articles/" + uid + ".json", ec);
+		stdfs::remove(dir_ + "/articles/" + articles_name(dir_ + "/articles", uid), ec);
 	}
 	parent->erase(leaf);
 	save_tree();

@@ -41,12 +41,32 @@ Logs in `results/2026-12-05-console/`.
 - [ ] `xqb-soak.xex`
 - [x] `xqbittorrent.xex` starts, runs with DHT/UPnP/NAT-PMP on, stops and exits (unattended, `autoexit.txt`); it brought
       the console down as it stopped until xsdk's thread_local destructors ran in the right order (below)
-- [ ] `xqbittorrent.xex`: the controller UI on a TV, and the WebUI from a PC browser
+- [x] `xqbittorrent.xex` from a PC (`tools/hw_app.py`, 2026-12-06): the stock WebUI in Chromium (login, transfer
+      list, Options, no script errors); 128-512 MB from a PC seeder on the LAN, 4.5-7.9 MB/s average and 8.3-10.2
+      MB/s peak, rechecked whole; a restart brings it back from `BT_backup`; delete with files; `app/shutdown` ends the
+      title. A public torrent added by HTTPS URL (Debian netinst, 809 MB) downloaded from real peers in 8 min 16 s
+      (1.63 MB/s average, 5.86 MB/s peak, 14 peers; its tracker was down, the DHT found them, 304 nodes)
+- [x] the controller UI at 720p on the console (`shot.txt`): tabs, footer with the WebUI's address, DHT nodes, free
+      space, connection. Not yet seen on a TV with a controller in hand
+- [ ] the USB Ethernet adapter (`CUsbEnet_retail.xex` in DashLaunch's `launch.ini` before Xbdm): the LAN download
+      through it ran at the built-in NIC's rate (4.5 MB/s average, 8.8 peak); whether the traffic went through it, or
+      the disk or libtorrent caps near 8-10 MB/s, isn't known yet
 - [ ] why loopback transfers top out near 3 MB/s when disk, hashing and sockets are each far faster
 
 Fixed on hardware: IPv6 text parsing (LSD crashed at start), the title's socket limits (it got XAM's default 32),
 `poll` over more than 64 sockets (XAM's select's limit), listening on 0.0.0.0 only, FIONREAD (XAM's MSG_PEEK
 consumes the data), the open-file cache.
+
+## Driving the app from a PC
+
+`tools/hw_app.py` runs `xqbittorrent.xex` on the console and works it from the PC like a user would (see its header):
+the WebUI in headless Chromium, a LAN download from `build-host/xqb-peer`, a restart, a public torrent. It needs
+Playwright with Chromium and xsdk's network log listening:
+
+```sh
+python3 third_party/xsdk/tools/net_log.py --port 7371 --out /tmp/xqb-netlog &
+XBDM_HOST=192.168.1.118 XQB_PC_ADDRESS=192.168.1.125 python3 tools/hw_app.py "$PWD" /tmp/xqb-netlog /tmp/xqb-hwapp
+```
 
 ## Running over XBDM (JTAG/RGH with the debug monitor)
 
@@ -73,6 +93,18 @@ python3 tools/xbdm.py rmtree 'Hdd:\xqbt-test'      # what the tests leave on hdd
 - It exits 0 if the log ends without any `FAIL` line.
 
 Results are kept in `results/<date>-console/`.
+
+## FATX's 42-byte names (2026-12-06)
+
+The first runs on the console found three files whose names FATX can't hold (0xC0000033), so they were never
+written:
+- `BT_backup/<40 hex>.fastresume` and `.torrent` (51 and 48 bytes): no torrent survived a restart. On FATX they are
+  now named with the ID's first 27 hex digits (so `.fastresume.tmp` fits too); loading takes the full ID from the data.
+- libtorrent's part file `.<40 hex>.parts` (47): the pieces a skipped file shares with a wanted one. libtorrent-xenon
+  uses 32 hex digits on xsdk.
+- RSS's `articles/{uid}.json` (43, 47 while written): the uid's 32 hex digits on FATX.
+
+`xqb_unit_tests` checks each under `XQB_FS_RULES=fatx`; `tools/hw_app.py` checks the restart on the console.
 
 ## The console dying after the app ended (2026-12-05/06)
 
