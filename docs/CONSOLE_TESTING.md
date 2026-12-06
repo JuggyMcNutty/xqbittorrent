@@ -38,7 +38,11 @@ Logs in `results/2026-12-05-console/`.
       open-file cache (the 2.3 GB transfer went from 0.16 to 3.1 MB/s)
 - [ ] check 4 against a PC seeding on the LAN (`seed.txt`), then a public magnet (DHT). Not run: it needs a seeder
 - [x] LSD: XAM delivers no multicast (the group join fails, "Protocol not available"); LSD is off on the console
-- [ ] `xqb-soak.xex`
+- [x] `xqb-soak.xex` (2026-12-06): 40 torrents x 16 MB over loopback to `hdd:` in 660 s (1.0 MB/s), every file
+      checked, and after a restart all 40 back complete from `BT_backup`. Free memory went from 442 MB to 435 MB at
+      worst and stayed there (the "used" figure, the title's physical pages, stayed at 15 MB and doesn't seem to count
+      the heap). The last torrent stalled for about 2 minutes with no peer connected before it finished; why isn't
+      known
 - [x] `xqbittorrent.xex` starts, runs with DHT/UPnP/NAT-PMP on, stops and exits (unattended, `autoexit.txt`); it brought
       the console down as it stopped until xsdk's thread_local destructors ran in the right order (below)
 - [x] `xqbittorrent.xex` from a PC (`tools/hw_app.py`, 2026-12-06): the stock WebUI in Chromium (login, transfer

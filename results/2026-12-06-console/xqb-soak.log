@@ -1,0 +1,385 @@
+dashboard: \Device\Harddisk0\SystemExtPartition\20449700\dash.xex
+sent 8769536 bytes to Hdd:\Apps\xqbt-test\xqb-soak.xex
+launched
+running \Device\Harddisk0\Partition1\Apps\xqbt-test\xqb-soak.xex
+log: game:\xqb-soak.log
+log: named after \Device\Harddisk0\Partition1\Apps\xqbt-test\xqb-soak.xex
+log: also over UDP to 192.168.1.125:7371
+open: NtCreateFile(game:\soak.txt) failed: 0xC0000034
+display: 1280x720 scaled to the 1920x1080 output
+display: the line counter reached 720 after 21299 us
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\seed-state\session.state) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\seed-state\categories.json) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\seed-state\tags.json) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\seed-state\stats.json) failed: 0xC0000034
+session: started with 0 torrents
+successfully listening on [TCP] 0.0.0.0:6881
+volume: hdd: is fatx (kernel says "", names up to 42)
+successfully listening on [uTP] 0.0.0.0:6881
+successfully listening on [TCP] 0.0.0.0:1060
+successfully listening on [uTP] 0.0.0.0:1060
+Torrent download finished. Torrent: "t000"
+Added new torrent. Torrent: "t000"
+Added new torrent. Torrent: "t001"
+Torrent download finished. Torrent: "t001"
+Added new torrent. Torrent: "t002"
+Added new torrent. Torrent: "t003"
+Torrent download finished. Torrent: "t002"
+Added new torrent. Torrent: "t004"
+Torrent download finished. Torrent: "t003"
+Added new torrent. Torrent: "t005"
+Added new torrent. Torrent: "t006"
+Torrent download finished. Torrent: "t004"
+Added new torrent. Torrent: "t007"
+Torrent download finished. Torrent: "t005"
+Added new torrent. Torrent: "t008"
+Torrent download finished. Torrent: "t006"
+Added new torrent. Torrent: "t009"
+Added new torrent. Torrent: "t010"
+Torrent download finished. Torrent: "t007"
+Added new torrent. Torrent: "t011"
+Added new torrent. Torrent: "t012"
+Torrent download finished. Torrent: "t008"
+Added new torrent. Torrent: "t013"
+Torrent download finished. Torrent: "t009"
+Added new torrent. Torrent: "t014"
+Torrent download finished. Torrent: "t010"
+Added new torrent. Torrent: "t015"
+Added new torrent. Torrent: "t016"
+Torrent download finished. Torrent: "t011"
+Added new torrent. Torrent: "t017"
+Torrent download finished. Torrent: "t012"
+Added new torrent. Torrent: "t018"
+Torrent download finished. Torrent: "t013"
+Added new torrent. Torrent: "t019"
+Added new torrent. Torrent: "t020"
+Torrent download finished. Torrent: "t014"
+Added new torrent. Torrent: "t021"
+Added new torrent. Torrent: "t022"
+Torrent download finished. Torrent: "t015"
+Added new torrent. Torrent: "t023"
+Torrent download finished. Torrent: "t016"
+Added new torrent. Torrent: "t024"
+Added new torrent. Torrent: "t025"
+Torrent download finished. Torrent: "t017"
+Added new torrent. Torrent: "t026"
+Added new torrent. Torrent: "t027"
+Torrent download finished. Torrent: "t018"
+Added new torrent. Torrent: "t028"
+Added new torrent. Torrent: "t029"
+Torrent download finished. Torrent: "t019"
+Added new torrent. Torrent: "t030"
+Torrent download finished. Torrent: "t020"
+Added new torrent. Torrent: "t031"
+Torrent download finished. Torrent: "t021"
+Added new torrent. Torrent: "t032"
+Torrent download finished. Torrent: "t022"
+Added new torrent. Torrent: "t033"
+Added new torrent. Torrent: "t034"
+Torrent download finished. Torrent: "t023"
+Added new torrent. Torrent: "t035"
+Torrent download finished. Torrent: "t024"
+Added new torrent. Torrent: "t036"
+Torrent download finished. Torrent: "t025"
+Added new torrent. Torrent: "t037"
+Added new torrent. Torrent: "t038"
+Torrent download finished. Torrent: "t026"
+Added new torrent. Torrent: "t039"
+Torrent download finished. Torrent: "t027"
+Torrent download finished. Torrent: "t028"
+Torrent download finished. Torrent: "t029"
+Torrent download finished. Torrent: "t030"
+Torrent download finished. Torrent: "t031"
+Torrent download finished. Torrent: "t032"
+Torrent download finished. Torrent: "t033"
+Torrent download finished. Torrent: "t034"
+Torrent download finished. Torrent: "t035"
+Torrent download finished. Torrent: "t036"
+Torrent download finished. Torrent: "t037"
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-state\session.state) failed: 0xC0000034
+Torrent download finished. Torrent: "t038"
+Torrent download finished. Torrent: "t039"
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-state\categories.json) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-state\tags.json) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-state\stats.json) failed: 0xC0000034
+session: started with 0 torrents
+successfully listening on [TCP] 0.0.0.0:6881
+successfully listening on [uTP] 0.0.0.0:6881
+successfully listening on [TCP] 0.0.0.0:1063
+successfully listening on [uTP] 0.0.0.0:1063
+Added new torrent. Torrent: "t000"
+Added new torrent. Torrent: "t001"
+Added new torrent. Torrent: "t002"
+Added new torrent. Torrent: "t003"
+Added new torrent. Torrent: "t004"
+Added new torrent. Torrent: "t005"
+Added new torrent. Torrent: "t006"
+Added new torrent. Torrent: "t007"
+Added new torrent. Torrent: "t008"
+Added new torrent. Torrent: "t009"
+Added new torrent. Torrent: "t010"
+Added new torrent. Torrent: "t011"
+Added new torrent. Torrent: "t012"
+Added new torrent. Torrent: "t013"
+Added new torrent. Torrent: "t014"
+Added new torrent. Torrent: "t015"
+Added new torrent. Torrent: "t016"
+Added new torrent. Torrent: "t017"
+Added new torrent. Torrent: "t018"
+Added new torrent. Torrent: "t019"
+Added new torrent. Torrent: "t020"
+Added new torrent. Torrent: "t021"
+Added new torrent. Torrent: "t022"
+Added new torrent. Torrent: "t023"
+Added new torrent. Torrent: "t024"
+Added new torrent. Torrent: "t025"
+Added new torrent. Torrent: "t026"
+Added new torrent. Torrent: "t027"
+Added new torrent. Torrent: "t028"
+Added new torrent. Torrent: "t029"
+Added new torrent. Torrent: "t030"
+Added new torrent. Torrent: "t031"
+Added new torrent. Torrent: "t032"
+Added new torrent. Torrent: "t033"
+Added new torrent. Torrent: "t034"
+Added new torrent. Torrent: "t035"
+Added new torrent. Torrent: "t036"
+Added new torrent. Torrent: "t037"
+Added new torrent. Torrent: "t038"
+Added new torrent. Torrent: "t039"
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t012\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t000\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t001\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t031\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t005\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t007\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t032\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t030\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t033\data.bin) failed: 0xC000003A
+soak: 0/40 done, 0.030384 MB/s, 40 peers, memory 15 MB used, 442 MB free
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t016\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t008\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t024\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t021\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t022\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t020\data.bin) failed: 0xC000003A
+soak: 0/40 done, 1.09228 MB/s, 40 peers, memory 15 MB used, 440 MB free
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t026\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t029\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t028\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t025\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t027\data.bin) failed: 0xC000003A
+soak: 0/40 done, 1.967125 MB/s, 40 peers, memory 15 MB used, 440 MB free
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t023\data.bin) failed: 0xC000003A
+soak: 0/40 done, 2.578146 MB/s, 7 peers, memory 15 MB used, 438 MB free
+Torrent download finished. Torrent: "t022"
+Torrent download finished. Torrent: "t020"
+soak: 2/40 done, 4.320523 MB/s, 2 peers, memory 15 MB used, 438 MB free
+Torrent download finished. Torrent: "t007"
+soak: 2/40 done, 3.991975 MB/s, 38 peers, memory 15 MB used, 438 MB free
+Torrent download finished. Torrent: "t027"
+soak: 4/40 done, 1.960507 MB/s, 36 peers, memory 15 MB used, 438 MB free
+soak: 4/40 done, 0.642387 MB/s, 36 peers, memory 15 MB used, 438 MB free
+soak: 4/40 done, 0.210471 MB/s, 36 peers, memory 15 MB used, 438 MB free
+soak: 4/40 done, 0.068944 MB/s, 36 peers, memory 15 MB used, 438 MB free
+soak: 4/40 done, 0.022571 MB/s, 36 peers, memory 15 MB used, 438 MB free
+soak: 4/40 done, 0.007379 MB/s, 36 peers, memory 15 MB used, 438 MB free
+soak: 4/40 done, 0.002405 MB/s, 36 peers, memory 15 MB used, 438 MB free
+soak: 4/40 done, 0.000975 MB/s, 36 peers, memory 15 MB used, 438 MB free
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t039\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t037\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t019\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t014\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t010\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t018\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t036\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t038\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t015\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t003\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t017\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t035\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t011\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t034\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t013\data.bin) failed: 0xC000003A
+soak: 4/40 done, 0.9288 MB/s, 25 peers, memory 15 MB used, 438 MB free
+Torrent download finished. Torrent: "t003"
+soak: 5/40 done, 2.740054 MB/s, 34 peers, memory 15 MB used, 438 MB free
+soak: 5/40 done, 2.50234 MB/s, 8 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t031"
+soak: 6/40 done, 3.505107 MB/s, 2 peers, memory 15 MB used, 435 MB free
+Torrent download finished. Torrent: "t033"
+soak: 6/40 done, 3.324545 MB/s, 2 peers, memory 15 MB used, 435 MB free
+soak: 7/40 done, 1.493853 MB/s, 28 peers, memory 15 MB used, 435 MB free
+Torrent download finished. Torrent: "t016"
+soak: 8/40 done, 0.998375 MB/s, 27 peers, memory 15 MB used, 435 MB free
+soak: 8/40 done, 0.327122 MB/s, 0 peers, memory 15 MB used, 435 MB free
+soak: 8/40 done, 0.107171 MB/s, 0 peers, memory 15 MB used, 435 MB free
+soak: 8/40 done, 0.035103 MB/s, 0 peers, memory 15 MB used, 435 MB free
+soak: 8/40 done, 0.011487 MB/s, 0 peers, memory 15 MB used, 435 MB free
+soak: 8/40 done, 0.003751 MB/s, 0 peers, memory 15 MB used, 435 MB free
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t009\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t004\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t002\data.bin) failed: 0xC000003A
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-data\t006\data.bin) failed: 0xC000003A
+soak: 8/40 done, 0.001217 MB/s, 27 peers, memory 15 MB used, 435 MB free
+soak: 8/40 done, 1.426193 MB/s, 26 peers, memory 15 MB used, 435 MB free
+soak: 8/40 done, 1.173986 MB/s, 16 peers, memory 15 MB used, 435 MB free
+soak: 8/40 done, 1.626113 MB/s, 31 peers, memory 15 MB used, 435 MB free
+soak: 8/40 done, 2.888499 MB/s, 28 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t023"
+soak: 9/40 done, 3.457442 MB/s, 27 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t035"
+soak: 10/40 done, 2.594767 MB/s, 26 peers, memory 15 MB used, 436 MB free
+soak: 10/40 done, 0.850215 MB/s, 26 peers, memory 15 MB used, 436 MB free
+soak: 10/40 done, 0.27856 MB/s, 26 peers, memory 15 MB used, 436 MB free
+soak: 10/40 done, 0.091247 MB/s, 26 peers, memory 15 MB used, 436 MB free
+soak: 10/40 done, 0.029872 MB/s, 26 peers, memory 15 MB used, 436 MB free
+soak: 10/40 done, 0.009767 MB/s, 26 peers, memory 15 MB used, 436 MB free
+soak: 10/40 done, 0.003185 MB/s, 26 peers, memory 15 MB used, 436 MB free
+soak: 10/40 done, 0.001029 MB/s, 24 peers, memory 15 MB used, 436 MB free
+soak: 10/40 done, 0.000326 MB/s, 21 peers, memory 15 MB used, 436 MB free
+soak: 10/40 done, 0.158774 MB/s, 1 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t011"
+soak: 11/40 done, 2.275735 MB/s, 3 peers, memory 15 MB used, 437 MB free
+Torrent download finished. Torrent: "t021"
+soak: 12/40 done, 3.056282 MB/s, 1 peers, memory 15 MB used, 437 MB free
+Torrent download finished. Torrent: "t024"
+soak: 13/40 done, 1.63742 MB/s, 0 peers, memory 15 MB used, 437 MB free
+soak: 13/40 done, 0.536545 MB/s, 0 peers, memory 15 MB used, 437 MB free
+soak: 13/40 done, 0.175809 MB/s, 0 peers, memory 15 MB used, 437 MB free
+soak: 13/40 done, 0.057604 MB/s, 0 peers, memory 15 MB used, 437 MB free
+soak: 13/40 done, 0.01887 MB/s, 0 peers, memory 15 MB used, 437 MB free
+soak: 13/40 done, 0.00618 MB/s, 0 peers, memory 15 MB used, 437 MB free
+soak: 13/40 done, 0.002018 MB/s, 1 peers, memory 15 MB used, 437 MB free
+soak: 13/40 done, 0.499037 MB/s, 4 peers, memory 15 MB used, 437 MB free
+Torrent download finished. Torrent: "t004"
+soak: 14/40 done, 2.791566 MB/s, 7 peers, memory 15 MB used, 437 MB free
+soak: 14/40 done, 2.713647 MB/s, 12 peers, memory 15 MB used, 437 MB free
+soak: 14/40 done, 3.157304 MB/s, 16 peers, memory 15 MB used, 436 MB free
+soak: 14/40 done, 2.74224 MB/s, 8 peers, memory 15 MB used, 436 MB free
+soak: 14/40 done, 3.529714 MB/s, 22 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t032"
+Torrent download finished. Torrent: "t000"
+soak: 15/40 done, 3.346382 MB/s, 6 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t005"
+soak: 16/40 done, 2.954059 MB/s, 1 peers, memory 15 MB used, 435 MB free
+Torrent download finished. Torrent: "t014"
+soak: 18/40 done, 2.277465 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 18/40 done, 0.746252 MB/s, 16 peers, memory 15 MB used, 436 MB free
+soak: 18/40 done, 0.244507 MB/s, 16 peers, memory 15 MB used, 436 MB free
+soak: 18/40 done, 0.080095 MB/s, 16 peers, memory 15 MB used, 436 MB free
+soak: 18/40 done, 0.026219 MB/s, 16 peers, memory 15 MB used, 436 MB free
+soak: 18/40 done, 0.008575 MB/s, 16 peers, memory 15 MB used, 436 MB free
+soak: 18/40 done, 0.002795 MB/s, 19 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t009"
+soak: 19/40 done, 3.207072 MB/s, 15 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t017"
+Torrent download finished. Torrent: "t013"
+soak: 21/40 done, 2.529543 MB/s, 0 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t030"
+soak: 21/40 done, 3.01976 MB/s, 0 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t034"
+soak: 23/40 done, 3.452992 MB/s, 4 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t036"
+soak: 24/40 done, 1.989591 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 24/40 done, 0.97492 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 24/40 done, 0.319453 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 24/40 done, 0.10467 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 24/40 done, 0.03429 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 24/40 done, 0.011228 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 24/40 done, 0.00367 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 24/40 done, 0.001194 MB/s, 0 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t006"
+soak: 24/40 done, 2.169739 MB/s, 2 peers, memory 15 MB used, 436 MB free
+soak: 25/40 done, 2.625431 MB/s, 6 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t001"
+soak: 26/40 done, 3.39092 MB/s, 4 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t026"
+soak: 27/40 done, 1.85867 MB/s, 7 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t025"
+Torrent download finished. Torrent: "t039"
+soak: 28/40 done, 1.975017 MB/s, 2 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t028"
+soak: 30/40 done, 2.733705 MB/s, 7 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t010"
+soak: 31/40 done, 1.644076 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 31/40 done, 0.538711 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 31/40 done, 0.176507 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 31/40 done, 0.057821 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 31/40 done, 0.01893 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 31/40 done, 0.006185 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 31/40 done, 0.002012 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 31/40 done, 0.000648 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 31/40 done, 0.178427 MB/s, 5 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t002"
+Torrent download finished. Torrent: "t015"
+soak: 33/40 done, 2.809179 MB/s, 1 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t018"
+soak: 34/40 done, 1.387454 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 34/40 done, 0.454634 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 34/40 done, 0.119175 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 34/40 done, 0.039047 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 34/40 done, 0.01279 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 34/40 done, 0.005235 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 34/40 done, 0.001713 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 34/40 done, 0.000445 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 34/40 done, 0.000142 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 34/40 done, 4.3e-05 MB/s, 1 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t019"
+soak: 35/40 done, 0.933138 MB/s, 0 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t037"
+soak: 36/40 done, 2.662713 MB/s, 4 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t029"
+Torrent download finished. Torrent: "t012"
+soak: 37/40 done, 3.891357 MB/s, 1 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t038"
+soak: 39/40 done, 2.03896 MB/s, 1 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0.668117 MB/s, 1 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0.273655 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0.089662 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0.023494 MB/s, 1 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0.007692 MB/s, 1 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0.002512 MB/s, 1 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0.000815 MB/s, 1 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0.000262 MB/s, 1 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0.000104 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 2.2e-05 MB/s, 1 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 6e-06 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0 MB/s, 0 peers, memory 15 MB used, 436 MB free
+soak: 39/40 done, 0.761159 MB/s, 1 peers, memory 15 MB used, 436 MB free
+Torrent download finished. Torrent: "t008"
+session: stopping: alert thread
+session: stopping: DHT state
+session: stopping: pause
+session: stopping: libtorrent's session
+session: stopped
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbt-soak\leech-state\categories.json) failed: 0xC0000034
+session: started with 40 torrents
+successfully listening on [TCP] 0.0.0.0:6881
+successfully listening on [uTP] 0.0.0.0:6881
+successfully listening on [TCP] 0.0.0.0:1066
+successfully listening on [uTP] 0.0.0.0:1066
+session: stopping: alert thread
+session: stopping: DHT state
+session: stopping: pause
+session: stopping: libtorrent's session
+session: stopped
+session: stopping: alert thread
+session: stopping: DHT state
+session: stopping: pause
+session: stopping: libtorrent's session
+session: stopped
+PASS: soak: 40 torrents x 16 MB in 660.5 s (1.0 MB/s); after restart 40/40 complete; memory peak 15 MB used (start 15 MB, end 15 MB)
+checks: 1 passed, 0 failed
+exit: status 0
