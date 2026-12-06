@@ -10,9 +10,9 @@ lists what matches, what differs and why. "Checked" means a test in this reposit
 | Downloading and seeding with stock qBittorrent, both directions | Same engine (libtorrent 2.0) | `tests/interop/run.py` (CI) |
 | v1, v2 and hybrid torrents; magnet links; bare info hashes | Yes | `torrents/add` in `tests/interop/api_check.py` |
 | DHT, PeX, trackers (HTTP, HTTPS, UDP), web seeds | Yes | HTTPS: `tls_https_get_real_tracker` |
-| Local peer discovery | Host yes; console unverified (needs multicast, which XAM may not deliver). Its start-up no longer crashes the console (IPv6 text parsing, `src/compat/inet.c`) | — |
+| Local peer discovery | Host yes; console no: XAM gives titles no multicast (joining the group fails, "Protocol not available"), so it stays off there and the console's settings don't offer it | — |
 | uTP, encryption (prefer / require / off), proxies (HTTP, SOCKS4/5) | Yes, from the preferences | — |
-| UPnP / NAT-PMP port forwarding | Yes | — |
+| UPnP / NAT-PMP port forwarding | Yes. On the console NAT-PMP finds no gateway (XAM doesn't give its address), so only UPnP can forward | — |
 | SSL torrents | Built in (wolfSSL), untested | — |
 | I2P | No (left out of the build) | — |
 | IPv6 | No: the console's network stack has none | — |

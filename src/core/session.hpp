@@ -237,6 +237,8 @@ public:
 
 	// Takes changed preferences into the engine (called by the Preferences listener).
 	void apply_preferences();
+	// False on the console, where LSD stays off whatever the preferences say.
+	static bool lsd_supported();
 
 	// Save paths: the default, and a category's (absolute).
 	std::string default_save_path() const;

@@ -1294,7 +1294,7 @@ Response WebUI::torrents(ApiCall &c)
 				{ "status", t.is_private || !on ? 0 : 2 }, { "tier", -1 }, { "url", url } };
 		};
 		json arr = json::array({ special("** [DHT] **", p.value("dht", true) && st.dht_nodes > 0),
-			special("** [PeX] **", p.value("pex", true)), special("** [LSD] **", p.value("lsd", true)) });
+			special("** [PeX] **", p.value("pex", true)), special("** [LSD] **", Session::lsd_supported() && p.value("lsd", true)) });
 		for (const auto &tr : s.trackers(t.id))
 			arr.push_back({ { "url", tr.url }, { "tier", tr.tier }, { "status", tr.status }, { "msg", tr.msg },
 				{ "num_peers", tr.num_peers < 0 ? -1 : tr.num_peers }, { "num_seeds", tr.num_seeds },

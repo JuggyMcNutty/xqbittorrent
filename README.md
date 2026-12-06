@@ -13,8 +13,8 @@ controller-friendly console UI and qBittorrent's own WebUI served from the conso
 
 **Alpha.** The engine runs on a real console: on a JTAG Jasper (kernel 17559), libtorrent seeds and downloads over
 loopback to the internal HDD (a 2.3 GB torrent with one file past 2 GiB, byte for byte), and TLS reaches HTTPS
-trackers with verified certificates. The app itself (controller UI, WebUI) and downloads from real peers haven't been
-run on hardware yet. Everything is also tested on Linux in CI against stock qBittorrent.
+trackers with verified certificates. The app starts, joins the DHT and ends cleanly there; its controller UI on a TV,
+the WebUI and downloads from real peers haven't been tried on hardware yet. Everything is also tested on Linux in CI against stock qBittorrent.
 [docs/CONSOLE_TESTING.md](docs/CONSOLE_TESTING.md) has the hardware results and what's left; [docs/COMPAT.md](docs/COMPAT.md)
 what matches qBittorrent.
 
@@ -30,7 +30,7 @@ what matches qBittorrent.
 | Stock WebUI + API v2 (0 differences from stock qbittorrent-nox, call by call) | CI (`api_check.py`, `gui_check.py` in Chromium) |
 | Recovery after power loss (SIGKILL mid-download, three times) | CI (`crash_check.py`) |
 | Controller UI at 720p | done; rendered and driven by a simulated gamepad in CI; not yet seen on a TV |
-| On a real console | engine checks pass; the app, real peers, soak and speed still to do ([list](docs/CONSOLE_TESTING.md)) |
+| On a real console | engine checks pass; the app runs and ends cleanly; UI on a TV, WebUI, real peers, soak and speed still to do ([list](docs/CONSOLE_TESTING.md)) |
 
 ## Goals for v1
 
@@ -64,6 +64,7 @@ The core is portable and also builds on Linux, where the unit and interop tests 
 
 - **Foreground only.** The title has to be running to download or seed.
 - **IPv4 only.** The console's network stack has no IPv6.
+- **No local peer discovery:** it needs multicast, which the console doesn't give titles.
 - **FATX** (internal HDD) keeps names of at most 42 characters: longer names are shortened on disk
   (`<start>~<hash>.<ext>`); the UI and WebUI show the real names. Use exFAT to keep the real names on disk.
 - **FAT32** can't hold files over 4 GB.

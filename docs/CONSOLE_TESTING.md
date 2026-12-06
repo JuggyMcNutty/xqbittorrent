@@ -37,9 +37,11 @@ Logs in `results/2026-12-05-console/`.
       102 MB/s. On FATX, opening a big file and seeking far costs 24-48 ms past 1 GB, hence libtorrent-xenon's
       open-file cache (the 2.3 GB transfer went from 0.16 to 3.1 MB/s)
 - [ ] check 4 against a PC seeding on the LAN (`seed.txt`), then a public magnet (DHT). Not run: it needs a seeder
-- [ ] LSD: whether XAM delivers multicast (239.192.152.143:6771)
+- [x] LSD: XAM delivers no multicast (the group join fails, "Protocol not available"); LSD is off on the console
 - [ ] `xqb-soak.xex`
-- [ ] `xqbittorrent.xex`: the controller UI, and the WebUI from a PC browser
+- [x] `xqbittorrent.xex` starts, runs with DHT/UPnP/NAT-PMP on, stops and exits (unattended, `autoexit.txt`); it brought
+      the console down as it stopped until xsdk's thread_local destructors ran in the right order (below)
+- [ ] `xqbittorrent.xex`: the controller UI on a TV, and the WebUI from a PC browser
 - [ ] why loopback transfers top out near 3 MB/s when disk, hashing and sockets are each far faster
 
 Fixed on hardware: IPv6 text parsing (LSD crashed at start), the title's socket limits (it got XAM's default 32),
@@ -72,6 +74,28 @@ python3 tools/xbdm.py rmtree 'Hdd:\xqbt-test'      # what the tests leave on hdd
 
 Results are kept in `results/<date>-console/`.
 
+## The console dying after the app ended (2026-12-05/06)
+
+The app's first runs ended cleanly (every check passed, `exit: status 0`), and then the console died: while
+libtorrent's session was being destroyed, or on the dashboard a few seconds after. Off the network, needing a power
+cycle. It took about 20 runs, each watched through `net_log.txt` (below) and for 3 minutes after, to find:
+
+- It needed the DHT. With DHT, UPnP, NAT-PMP and LSD off the console lived; with the DHT on long enough to bootstrap
+  it died, whatever else was on. Ruled out along the way: incoming UDP (a PC flooding port 6881, during and after a
+  run), DNS (the DHT bootstrapped from addresses), LSD/UPnP/NAT-PMP, each step of stopping, handing XAM's network
+  back (`WSACleanup`, `XNetCleanup`), and a run of 15 minutes (it died only once stopped). AddressSanitizer on the
+  host, 64- and 32-bit, with the console's reactor and file cache, found nothing.
+- Two runs that lived logged `free: NtFreeVirtualMemory(release) failed: 0xC000009F` (not a region's base) as the
+  session went. Logging the caller there (addr2line on `build-xsdk/xqbittorrent`) gave the cause: libtorrent's
+  network thread ending, xsdk running its thread-specific data destructors, libstdc++'s thread_local destructors
+  running `~std::seed_seq` (libtorrent's random numbers, which the DHT uses) on storage that GCC's emulated TLS had
+  freed just before. xsdk ran the destructors oldest key first, and emulated TLS's key is older. The freed pointer
+  `~seed_seq` read was garbage: the kernel refused it, or it landed on another region's base and freed someone
+  else's pages, and the console died seconds later.
+- **Fixed in xsdk** (`src/pthread.c`, `run_key_destructors`): newest key first, as glibc's order has it; with tests in
+  xsdk_test. Three runs with every service on lived after, with no `free:` line. Any xsdk title whose threads end
+  with a `thread_local` that has a destructor was exposed; the fix goes upstream.
+
 ## Lessons from the first hardware runs
 
 - **XAM's `MSG_PEEK` consumes data.** Never peek: `ioctl(FIONREAD)` in `src/compat` answers 0.
@@ -83,5 +107,11 @@ Results are kept in `results/<date>-console/`.
 - **xsdk's log lines are cut at 512 bytes**; long reports are logged line by line.
 - **The HDD fills up:** tests delete what they write; check `drivefreespace` (see `tools/xbdm.py`) after a cut-short
   run.
+- **A crash on the console after a clean exit can be heap damage from before it:** a `free:` line in the log is the
+  clue; log the caller there and resolve it with addr2line. Host sanitizers won't see what only xsdk's runtime does.
+- **Watch the console after a run, not just the run:** a crash on the dashboard after a clean exit looks like a pass.
+  `net_log.txt` beside the `.xex` (`192.168.1.125 7371`, and `third_party/xsdk/tools/net_log.py` on the PC) streams
+  the log as it's written, so a dying console still leaves it.
+- **`autoexit.txt` may hold seconds:** `240` runs the app for 4 minutes.
 - **A long test outlives a short wait:** a title's log stays locked while it runs; `xbdm.py run --timeout` must cover
   the whole run, or wait again with `xbdm.wait_for_log`.

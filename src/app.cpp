@@ -51,11 +51,16 @@ void App::stop()
 	if (!started_)
 		return;
 	started_ = false;
+	// Each step is logged: a console that hangs on the way out leaves only its log (CONSOLE_TESTING.md).
+	platform::log("stopping: WebUI", platform::LogType::info);
 	if (webui_)
 		webui_->stop();
+	platform::log("stopping: RSS", platform::LogType::info);
 	if (rss_)
 		rss_->stop();
+	platform::log("stopping: torrent creator", platform::LogType::info);
 	creator_.reset();
+	platform::log("stopping: session", platform::LogType::info);
 	if (session_)
 		session_->stop(std::chrono::seconds(8));
 	platform::log("stopped", platform::LogType::info);

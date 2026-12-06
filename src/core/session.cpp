@@ -252,6 +252,16 @@ Session::~Session() { stop(); }
 
 std::string Session::resume_dir() const { return data_dir_ + "/BT_backup"; }
 
+// Local peer discovery needs multicast, which XAM doesn't give titles: its start fails ("Protocol not available").
+bool Session::lsd_supported()
+{
+#ifdef __XSDK__
+	return false;
+#else
+	return true;
+#endif
+}
+
 bool Session::start(std::string *error)
 {
 	std::error_code ec;
@@ -272,6 +282,17 @@ bool Session::start(std::string *error)
 		}
 	}
 	params.settings = engine::console_defaults();
+	// What the preferences turn off must be off from the start: the session starts these services as it's made, and
+	// apply_preferences() only comes after.
+	{
+		using sp = lt::settings_pack;
+		const json p = prefs_.all();
+		auto b = [&](const char *k) { return !p.contains(k) || !p[k].is_boolean() || p[k].get<bool>(); };
+		params.settings.set_bool(sp::enable_dht, b("dht"));
+		params.settings.set_bool(sp::enable_lsd, lsd_supported() && b("lsd"));
+		params.settings.set_bool(sp::enable_upnp, b("upnp"));
+		params.settings.set_bool(sp::enable_natpmp, b("upnp"));
+	}
 	auto id = engine::identity();
 	params.settings.set_str(lt::settings_pack::peer_fingerprint, id.get_str(lt::settings_pack::peer_fingerprint));
 	params.settings.set_str(lt::settings_pack::user_agent, id.get_str(lt::settings_pack::user_agent));
@@ -305,8 +326,10 @@ void Session::stop(std::chrono::milliseconds timeout)
 		platform::log(std::format("session: {} torrents didn't save resume data in time", outstanding_resume_.load()),
 			platform::LogType::warning);
 	stopping_ = true;
+	platform::log("session: stopping: alert thread", platform::LogType::info);
 	if (thread_.joinable())
 		thread_.join();
+	platform::log("session: stopping: DHT state", platform::LogType::info);
 	// The DHT state, for a warm start next time.
 	try {
 		const auto state = lt::write_session_params_buf(session_->session_state(lt::session::save_dht_state),
@@ -315,7 +338,9 @@ void Session::stop(std::chrono::milliseconds timeout)
 	} catch (const std::exception &) {
 	}
 	save_stats();
+	platform::log("session: stopping: pause", platform::LogType::info);
 	session_->pause();
+	platform::log("session: stopping: libtorrent's session", platform::LogType::info);
 	session_.reset();
 	platform::log("session: stopped", platform::LogType::info);
 }
@@ -342,7 +367,7 @@ void Session::apply_preferences()
 	pack.set_int(sp::download_rate_limit, alt ? i("alt_dl_limit") : i("dl_limit"));
 	pack.set_int(sp::upload_rate_limit, alt ? i("alt_up_limit") : i("up_limit"));
 	pack.set_bool(sp::enable_dht, b("dht", true));
-	pack.set_bool(sp::enable_lsd, b("lsd", true));
+	pack.set_bool(sp::enable_lsd, lsd_supported() && b("lsd", true));
 	pack.set_bool(sp::enable_upnp, b("upnp", true));
 	pack.set_bool(sp::enable_natpmp, b("upnp", true));
 	// qBittorrent's encryption: 0 prefer, 1 require, 2 disable.

@@ -846,7 +846,8 @@ void ConsoleUi::draw_settings()
 	ImGui::SeparatorText("BitTorrent");
 	toggle("DHT (find peers without trackers)", "dht");
 	toggle("Peer exchange", "pex");
-	toggle("Local peer discovery", "lsd");
+	if (Session::lsd_supported())
+		toggle("Local peer discovery", "lsd");
 	{
 		const int enc = p.value("encryption", 0);
 		static const char *names[] = { "Allow encryption", "Require encryption", "Disable encryption" };

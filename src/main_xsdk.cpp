@@ -89,13 +89,28 @@ void run(xqb::App &app, uint32_t width, uint32_t height)
 {
 	xqb::ui::ConsoleUi ui(app);
 	const bool auto_exit = exists("game:/autoexit.txt");
+	// autoexit.txt may hold how many seconds to run (for hardware experiments); else 300 frames.
+	uint32_t auto_exit_frames = kAutoExitFrames;
+	if (FILE *f = auto_exit ? std::fopen("game:/autoexit.txt", "r") : nullptr) {
+		unsigned seconds = 0;
+		if (std::fscanf(f, "%u", &seconds) == 1 && seconds > 5)
+			auto_exit_frames = seconds * 60;
+		std::fclose(f);
+	}
+	const auto started = std::chrono::steady_clock::now();
 	const bool shots = exists("game:/shot.txt");
 	constexpr int kShots = 8;
 	int shot = 0;
 	for (uint32_t frame = 0;; frame++) {
 		if (g_home)
 			return;
-		if (auto_exit && frame >= (shots ? 60u + 90u * kShots : kAutoExitFrames)) {
+		// A heartbeat a minute, so the log (and the network log) shows when a console that dies under the title stopped.
+		if (frame % 3600 == 0)
+			xsdk_log_write("xqbittorrent: up %lld s, frame %u",
+				(long long)std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - started)
+					.count(),
+				(unsigned)frame);
+		if (auto_exit && frame >= (shots ? 60u + 90u * kShots : auto_exit_frames)) {
 			check("xqbittorrent: presented frames until autoexit", true);
 			return;
 		}
@@ -204,11 +219,16 @@ int main()
 			.count());
 	check("xqbittorrent: the session stops and saves resume data", true);
 
+	// Each step is logged: a hang here leaves only the log (over the network with net_log.txt).
+	xsdk_log_write("xqbittorrent: teardown: ImGui");
 	if (imgui)
 		ImGui_ImplXsdk_Shutdown();
 	ImGui::DestroyContext();
+	xsdk_log_write("xqbittorrent: teardown: present");
 	xsdk_present_close();
+	xsdk_log_write("xqbittorrent: teardown: GPU");
 	xsdk_gpu_close();
+	xsdk_log_write("xqbittorrent: teardown: done");
 	xsdk_log_write("checks: %u passed, %u failed", (unsigned)passed, (unsigned)failed);
 	return failed ? 1 : 0;
 }

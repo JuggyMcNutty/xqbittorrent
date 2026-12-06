@@ -1,0 +1,49 @@
+log: game:\xqbittorrent.log
+log: named after \Device\Harddisk0\Partition1\Apps\xqbittorrent\xqbittorrent.xex
+log: also over UDP to 192.168.1.125:7371
+xqbittorrent: xqbittorrent v0.1.0 starting
+display: 1280x720 scaled to the 1920x1080 output
+display: the line counter reached 720 after 32523 us
+PASS: xqbittorrent: xsdk_gpu_open
+display: 1280x720 scaled to the 1920x1080 output
+display: the line counter reached 720 after 27611 us
+PASS: xqbittorrent: xsdk_present_open
+PASS: xqbittorrent: ImGui_ImplXsdk_Init
+xqbittorrent v0.1.0 starting; data in hdd:/xqbittorrent
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\preferences.json) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\session.state) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\categories.json) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\tags.json) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\stats.json) failed: 0xC0000034
+session: started with 0 torrents
+successfully listening on [TCP] 0.0.0.0:6881
+successfully listening on [uTP] 0.0.0.0:6881
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\rss\feeds.json) failed: 0xC0000034
+open: NtCreateFile(\Device\Harddisk0\Partition1\xqbittorrent\rss\download_rules.json) failed: 0xC0000034
+The WebUI administrator username is: admin
+The WebUI administrator password was not set. A temporary password is provided for this session: HtHZBkZPa
+WebUI: listening on port 8080
+PASS: xqbittorrent: the session starts
+xqbittorrent: up 0 s, frame 0
+PASS: xqbittorrent: the first UI frame was presented
+xqbittorrent: up 62 s, frame 3600
+xqbittorrent: up 128 s, frame 7200
+xqbittorrent: up 194 s, frame 10800
+xqbittorrent: up 260 s, frame 14400
+PASS: xqbittorrent: presented frames until autoexit
+stopping: WebUI
+stopping: RSS
+stopping: torrent creator
+stopping: session
+session: stopping: alert thread
+session: stopping: DHT state
+session: stopping: network services
+session: stopping: pause
+session: stopping: libtorrent's session
+session: stopped
+stopped
+xqbittorrent: stopped in 4518 ms
+PASS: xqbittorrent: the session stops and saves resume data
+xqbittorrent: teardown: ImGui
+xqbittorrent: teardown: present
+xqbittorrent: teardown: GPU

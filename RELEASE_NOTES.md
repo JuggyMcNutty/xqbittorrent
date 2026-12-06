@@ -9,9 +9,13 @@ start (libtorrent's local peer discovery parses an IPv6 address, which xsdk's `i
 - libtorrent listens on 0.0.0.0 (XAM binds no single address)
 - incoming data no longer lost after handshakes (XAM's `MSG_PEEK` consumes data; FIONREAD answers 0)
 - large files 20 times faster: libtorrent keeps files open (reopening a big FATX file and seeking far costs 24-48 ms)
+- the console no longer dies as the app stops after the DHT has run: xsdk freed a thread's thread_local storage before
+  running its destructors (fixed in xsdk)
+- local peer discovery is off on the console (XAM gives no multicast); the settings no longer offer it
 
 With these, the engine checks pass on hardware: a 2.3 GB torrent with a file past 2 GiB over loopback, wolfCrypt,
-TLS and HTTPS. The app itself hasn't run on hardware yet.
+TLS and HTTPS. The app starts, runs with DHT, UPnP and NAT-PMP, and ends on hardware; its controller UI and WebUI
+haven't been tried there yet.
 
 # xqbittorrent v0.1.0 (alpha)
 
