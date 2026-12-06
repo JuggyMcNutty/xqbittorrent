@@ -55,7 +55,11 @@ Logs in `results/2026-12-05-console/`.
 - [ ] the USB Ethernet adapter (`CUsbEnet_retail.xex` in DashLaunch's `launch.ini` before Xbdm): the LAN download
       through it ran at the built-in NIC's rate (4.5 MB/s average, 8.8 peak); whether the traffic went through it, or
       the disk or libtorrent caps near 8-10 MB/s, isn't known yet
-- [ ] why loopback transfers top out near 3 MB/s when disk, hashing and sockets are each far faster
+- [x] why loopback transfers top out near 3 MB/s: most likely the one disk. Over loopback the seeder reads and the
+      leecher writes on the same HDD at once, so it seeks between them; a download from a PC on the LAN, which only
+      writes, peaks at 8-10 MB/s on the same title and disk, and `xqb-bench` measured loopback TCP at 102 MB/s and
+      SHA-1 at 135 MB/s. The soak's 1.0 MB/s, with 80 files and an 8-file pool, fits the same story (reopening FATX
+      files is slow). Not measured directly: a seeder on a USB drive would confirm it
 
 Fixed on hardware: IPv6 text parsing (LSD crashed at start), the title's socket limits (it got XAM's default 32),
 `poll` over more than 64 sockets (XAM's select's limit), listening on 0.0.0.0 only, FIONREAD (XAM's MSG_PEEK
