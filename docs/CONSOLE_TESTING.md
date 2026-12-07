@@ -111,7 +111,8 @@ seeding with `build-host/xqb-peer` (`tools/perf_run.py`, logs in `results/2026-1
 | | Average | Peak | 5 s samples |
 |---|---|---|---|
 | TCP and uTP (qBittorrent's default) | 2.5-5.4 MB/s | 7-9 MB/s | 2-9 MB/s, erratic |
-| TCP only, the console's default now | 9.1-10.1 MB/s | 9.7-11 MB/s | steady at 9.6 |
+| TCP only | 9.1-10.1 MB/s | 9.7-11 MB/s | steady at 9.6 |
+| TCP, disk on its own thread (the console's defaults now) | 12.7 MB/s | 13.8 MB/s | steady at 13.6 |
 
 - **libtorrent prefers uTP between two libtorrent peers,** and on the console uTP is slow: every datagram is a call
   into XAM, and uTP's delay-based congestion control (LEDBAT) takes the console's slow draining for a congested link
@@ -120,8 +121,11 @@ seeding with `build-host/xqb-peer` (`tools/perf_run.py`, logs in `results/2026-1
 - **XAM keeps the TCP receive window at 16 KB or less** (the PC saw `snd_wnd` 16-18 KB, often a few hundred bytes,
   and was receive-window limited 81% of the time), whatever `SO_RCVBUF` asks for: a 256 KB socket receive buffer
   changed nothing. So one connection tops out near 10 MB/s; a swarm adds connections.
-- **At 10 MB/s the network thread is about 45% writing and 45% hashing** (the posix disk back end runs both on it),
-  so a faster total would need hashing on a thread of its own.
+- **Disk I/O and hashing now run on a thread of their own** (libtorrent-xenon's threaded posix back end, the
+  `disk_thread` preference, on by default on the console, placed on hardware thread 4). With them on the network
+  thread it was about 45% writing and 45% hashing at 10 MB/s. Threaded, 1 GB went from 10.1 to 12.7 MB/s (twice; 13.7
+  peak), 11.6 MB/s from four seeders at once; the disk thread is then about 68% hashing and 30% writing, so hashing
+  is the next limit. `tools/hw_app.py` passed 14 of 14 with it (restart, recheck, part files, delete).
 - Tried and dropped, no difference under TCP: starting the engine's threads on another core than the UI's; Asio's
   reactor trying a read before waiting (as its epoll reactor does); reading on past the buffer until would-block in
   place of `FIONREAD` (slower over uTP).

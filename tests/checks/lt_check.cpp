@@ -14,6 +14,7 @@
 #include <libtorrent/alert_types.hpp>
 #include <libtorrent/create_torrent.hpp>
 #include <libtorrent/magnet_uri.hpp>
+#include <libtorrent/posix_disk_io.hpp>
 #include <libtorrent/session.hpp>
 #include <libtorrent/session_params.hpp>
 #include <libtorrent/torrent_info.hpp>
@@ -106,7 +107,7 @@ std::string first_error(lt::session &s)
 
 } // namespace
 
-bool lt_loopback_transfer(const std::string &dir, int64_t bytes, std::string *report)
+bool lt_loopback_transfer(const std::string &dir, int64_t bytes, std::string *report, bool disk_thread)
 {
 	std::error_code fs_ec;
 	fs::remove_all(fs::path(dir) / "seed", fs_ec);
@@ -135,8 +136,14 @@ bool lt_loopback_transfer(const std::string &dir, int64_t bytes, std::string *re
 	lt::bencode(std::back_inserter(buf), ct.generate());
 	auto ti = std::make_shared<lt::torrent_info>(buf, lt::from_span);
 
-	lt::session seeder{ lt::session_params(quiet_settings("0.0.0.0:0")) };
-	lt::session leecher{ lt::session_params(quiet_settings("0.0.0.0:0")) };
+	lt::session_params seed_params(quiet_settings("0.0.0.0:0"));
+	lt::session_params leech_params(quiet_settings("0.0.0.0:0"));
+	if (disk_thread) {
+		seed_params.disk_io_constructor = lt::posix_disk_io_threaded_constructor;
+		leech_params.disk_io_constructor = lt::posix_disk_io_threaded_constructor;
+	}
+	lt::session seeder{ std::move(seed_params) };
+	lt::session leecher{ std::move(leech_params) };
 
 	lt::add_torrent_params sp;
 	sp.ti = ti;

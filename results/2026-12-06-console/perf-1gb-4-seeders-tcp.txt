@@ -1,0 +1,5 @@
+exit 0
+preferences: {'perf_log': True, 'enable_multi_connections_from_same_ip': True}
+RESULT: 1024 MB complete in 118 s: 9.07 MB/s average, 9.87 MB/s peak
+exit: ['exit: status 0']
+samples 29 median 9.56 max 9.98 write 40% hash 49% unchoking 4

@@ -22,6 +22,7 @@
 #include <libtorrent/hex.hpp>
 #include <libtorrent/magnet_uri.hpp>
 #include <libtorrent/peer_info.hpp>
+#include <libtorrent/posix_disk_io.hpp>
 #include <libtorrent/read_resume_data.hpp>
 #include <libtorrent/session_params.hpp>
 #include <libtorrent/session_stats.hpp>
@@ -303,6 +304,10 @@ bool Session::start(std::string *error)
 		params.settings.set_bool(sp::enable_upnp, b("upnp"));
 		params.settings.set_bool(sp::enable_natpmp, b("upnp"));
 	}
+	// libtorrent-xenon's threaded posix back end: disk writes, reads and hashing on a thread of their own, not the
+	// network thread (which spent ~90% of a 9 MB/s download on them). Taken at start; a restart changes it.
+	if (prefs_.value<bool>("disk_thread"))
+		params.disk_io_constructor = lt::posix_disk_io_threaded_constructor;
 	auto id = engine::identity();
 	params.settings.set_str(lt::settings_pack::peer_fingerprint, id.get_str(lt::settings_pack::peer_fingerprint));
 	params.settings.set_str(lt::settings_pack::user_agent, id.get_str(lt::settings_pack::user_agent));

@@ -71,7 +71,7 @@ The core is portable and also builds on Linux, where the unit and interop tests 
 - **No search plugins** (they are Python upstream).
 - **Limits:** 150 connections (XAM gives 232 sockets), a small file pool (xsdk has 32 descriptors), and libtorrent's
   buffers kept small for 512 MB of memory shared with the GPU.
-- **Speed:** from a PC seeder on the LAN, 9-10 MB/s a connection (XAM keeps TCP's receive window at 16 KB); from
+- **Speed:** from a PC seeder on the LAN, 12.7 MB/s (13.8 at peak); from
   internet peers, 1.6 MB/s average and 5.9 MB/s peak on one public torrent (before TCP became the default). uTP is
   slow on the console, so peers are reached over TCP by default.
 

@@ -283,6 +283,13 @@ json Preferences::defaults()
 		{ "webtorrent_stun_server", "stun.l.google.com:19302" },
 		// This port's own: log where a transfer's time goes every 5 s (src/core/session.cpp).
 		{ "perf_log", false },
+		// This port's own: disk I/O and hashing on a thread of their own (libtorrent-xenon's threaded posix back end),
+		// taken at start. On the console a 1 GB LAN download went from 10.1 to 12.7 MB/s with it.
+#ifdef __XSDK__
+		{ "disk_thread", true },
+#else
+		{ "disk_thread", false },
+#endif
 		{ "dht_bootstrap_nodes",
 			"dht.libtorrent.org:25401, dht.transmissionbt.com:6881, router.bittorrent.com:6881" },
 	};

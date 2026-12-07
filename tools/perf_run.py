@@ -4,7 +4,7 @@ xqbittorrent.xex, turns "perf_log" on (and any other preferences given as JSON),
 the PC, and prints the average and peak and the console's perf lines. Needs what tools/hw_app.py needs; also samples
 the PC side of the TCP connections with ss (tools/ss_sample.sh) into WORK/ss.log.
 
-  perf_run.py REPO NETLOG WORK [--mb N] [--prefs JSON] [--seeders N]
+  perf_run.py REPO NETLOG WORK [--mb N] [--prefs JSON] [--start-prefs JSON] [--seeders N]
 """
 import argparse, glob, json, os, shutil, subprocess, sys, time, urllib.request
 
@@ -16,6 +16,7 @@ ap.add_argument("work")
 ap.add_argument("--mb", type=int, default=1024)
 ap.add_argument("--prefs", default="{}")
 ap.add_argument("--seeders", type=int, default=1)
+ap.add_argument("--start-prefs", default="{}", help="preferences.json written before launch (ones taken at start)")
 a = ap.parse_args()
 sys.path.insert(0, os.path.join(a.repo, "tools"))
 import hw_app  # noqa: E402
@@ -28,6 +29,13 @@ with open(os.path.join(a.work, "net_log.txt"), "w") as f:
     f.write(f"{PC} 7371\n")
 subprocess.run(xbdm + ["rmtree", r"Hdd:\xqbittorrent"], env=env, capture_output=True)
 subprocess.run(xbdm + ["rmtree", r"Hdd:\Downloads"], env=env, capture_output=True)
+if json.loads(a.start_prefs):
+    with open(os.path.join(a.work, "preferences.json"), "w") as f:
+        json.dump(json.loads(a.start_prefs), f)
+    subprocess.run(xbdm + ["mkdir", r"Hdd:\xqbittorrent"], env=env, capture_output=True)
+    subprocess.run(xbdm + ["put", os.path.join(a.work, "preferences.json"), r"Hdd:\xqbittorrent\preferences.json"],
+                   env=env, check=True, capture_output=True)
+    print("start preferences:", a.start_prefs, flush=True)
 started = time.time()
 subprocess.run(xbdm + ["run", os.path.join(a.repo, "build-xsdk/xqbittorrent.xex"), r"Hdd:\Apps\xqbittorrent",
                "--extra", os.path.join(a.work, "net_log.txt"), "--no-autoexit", "--no-wait"], env=env, capture_output=True)

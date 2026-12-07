@@ -1,0 +1,16 @@
+== disk thread, 1 seeder
+RESULT: 1024 MB complete in 85 s: 12.70 MB/s average, 13.82 MB/s peak
+exit: ['exit: status 0']
+  median 13.61 max 13.91; disk thread busy write 30% hash 68%; peers sending 1
+== disk thread, 4 seeders
+RESULT: 1024 MB complete in 93 s: 11.57 MB/s average, 12.59 MB/s peak
+exit: ['exit: status 0']
+  median 12.32 max 12.63; disk thread busy write 29% hash 69%; peers sending 4
+== disk thread, 1 seeder (repeat)
+RESULT: 1024 MB complete in 84 s: 12.71 MB/s average, 13.78 MB/s peak
+exit: ['exit: status 0']
+  median 13.69 max 13.90; disk thread busy write 29% hash 68%; peers sending 1
+== shipped (no disk thread), 1 seeder
+RESULT: 1024 MB complete in 106 s: 10.10 MB/s average, 10.76 MB/s peak
+exit: ['exit: status 0']
+  median 10.62 max 10.79; disk thread busy write 43% hash 45%; peers sending 1
