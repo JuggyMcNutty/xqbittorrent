@@ -188,7 +188,12 @@ json Preferences::defaults()
 		{ "bdecode_depth_limit", 100 },
 		{ "bdecode_token_limit", 10000000 },
 		{ "async_io_threads", 2 },
+		// On the console, two: SHA-256 runs at ~40 MB/s there and one hash thread limited v2 and hybrid torrents.
+#ifdef __XSDK__
+		{ "hashing_threads", 2 },
+#else
 		{ "hashing_threads", 1 },
+#endif
 		{ "file_pool_size", 8 },
 		{ "checking_memory_use", 16 },
 		{ "disk_cache", -1 },

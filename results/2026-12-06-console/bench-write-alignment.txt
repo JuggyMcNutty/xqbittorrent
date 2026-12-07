@@ -1,0 +1,18 @@
+file: write, kept open: 28.1 MB/s
+file: write, kept open, 17 bytes off alignment: 9.1 MB/s
+file: 16 KiB writes, kept open, 512 bytes off: 13.3 MB/s
+file: 16 KiB writes, kept open, 2048 bytes off: 13.2 MB/s
+file: 16 KiB writes, kept open, 4096 bytes off: 52.6 MB/s
+file: 16 KiB writes 17 bytes off, split at 512 bytes: 8.4 MB/s
+file: 16 KiB writes 17 bytes off, split at 4096 bytes: 8.5 MB/s
+file: 64 KiB writes, kept open, 0 bytes off alignment: 65.6 MB/s
+file: 64 KiB writes, kept open, 17 bytes off alignment: 4.9 MB/s
+file: 256 KiB writes, kept open, 0 bytes off alignment: 67.1 MB/s
+file: 256 KiB writes, kept open, 17 bytes off alignment: 7.9 MB/s
+file: 1024 KiB writes, kept open, 0 bytes off alignment: 66.4 MB/s
+file: 1024 KiB writes, kept open, 17 bytes off alignment: 14.1 MB/s
+file: read, kept open: 73.5 MB/s
+file: write with an open per block: 27.6 MB/s (0.59 ms per block)
+file: open + close alone: 0.02 ms
+checks: 1 passed, 0 failed
+exit: status 0

@@ -2,6 +2,7 @@
 // controller UI (src/ui) at 720p. Back held quits; Xbox Home stops cleanly too, saving resume data first. Logs to
 // xqbittorrent.log beside the .xex. For unattended runs (tools/xbdm.py): autoexit.txt ends the title after 300
 // frames, stop.txt at the next check, and shot.txt steps through every screen saving game:/shot-<n>.ppm.
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -187,8 +188,12 @@ int main()
 
 	xqb::console::on_home(on_home);
 	// With the "disk_thread" preference, libtorrent's disk thread does the writes and reads (on hardware thread 4) and
-	// its hash thread the hashing (on 2): cores of their own, apart from the UI and the network thread (both on 0).
-	lt::set_disk_thread_start_hook([](int which) { xqb::console::place_current_thread(which == 0 ? 4 : 2); });
+	// its hash threads the hashing (2, then 5, then 3): away from the UI and the network thread (both on 0), the first
+	// two on cores of their own (a core's two hardware threads each get about half of it).
+	lt::set_disk_thread_start_hook([](int which) {
+		static constexpr unsigned kPlaces[] = { 4, 2, 5, 3, 1 };
+		xqb::console::place_current_thread(kPlaces[std::clamp(which, 0, 4)]);
+	});
 	// The engine's threads on hardware threads 2-5; the UI keeps 0 (console.hpp).
 	xqb::console::place_current_thread(0);
 	xqb::AppOptions o;

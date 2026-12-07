@@ -308,6 +308,8 @@ bool Session::start(std::string *error)
 	// network thread (which spent ~90% of a 9 MB/s download on them). Taken at start; a restart changes it.
 	if (prefs_.value<bool>("disk_thread"))
 		params.disk_io_constructor = lt::posix_disk_io_threaded_constructor;
+	// qBittorrent's "hashing_threads": with the threaded back end, how many threads hash pieces (taken at start).
+	params.settings.set_int(lt::settings_pack::hashing_threads, std::clamp(prefs_.value<int>("hashing_threads"), 1, 4));
 	auto id = engine::identity();
 	params.settings.set_str(lt::settings_pack::peer_fingerprint, id.get_str(lt::settings_pack::peer_fingerprint));
 	params.settings.set_str(lt::settings_pack::user_agent, id.get_str(lt::settings_pack::user_agent));

@@ -1,0 +1,8 @@
+== v2
+RESULT: 1024 MB complete in 48 s: 22.23 MB/s average, 25.70 MB/s peak
+exit: ['exit: status 0']
+  median 23.60 max 25.88; disk thread writing 59%, hash thread hashing 88%
+== hybrid
+RESULT: 1024 MB complete in 48 s: 22.23 MB/s average, 25.58 MB/s peak
+exit: ['exit: status 0']
+  median 25.35 max 25.70; disk thread writing 58%, hash thread hashing 111%

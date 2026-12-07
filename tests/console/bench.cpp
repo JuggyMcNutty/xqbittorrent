@@ -194,6 +194,47 @@ void bench_files()
 		xsdk64_pwrite(fd, block.data(), block.size(), static_cast<int64_t>(i) * block.size() + 17);
 	::close(fd);
 	report(std::format("file: write, kept open, 17 bytes off alignment: {:.1f} MB/s", kBlocks * block.size() / secs_since(t) / 1e6));
+	// Which alignment matters: 16 KiB writes 512, 2048 and 4096 bytes off.
+	for (const int skew : { 512, 2048, 4096 }) {
+		fd = ::open(path, O_RDWR);
+		t = clock_type::now();
+		for (int i = 0; i < kBlocks; i++)
+			xsdk64_pwrite(fd, block.data(), block.size(), static_cast<int64_t>(i) * block.size() + skew);
+		::close(fd);
+		report(std::format("file: 16 KiB writes, kept open, {} bytes off: {:.1f} MB/s", skew,
+			kBlocks * block.size() / secs_since(t) / 1e6));
+	}
+	// The same 17-bytes-off blocks, each split at an alignment unit: the bytes before the first boundary, the aligned
+	// middle, and the bytes after the last, as three writes.
+	for (const int64_t unit : { int64_t{ 512 }, int64_t{ 4096 } }) {
+		fd = ::open(path, O_RDWR);
+		t = clock_type::now();
+		for (int i = 0; i < kBlocks; i++) {
+			const int64_t off = static_cast<int64_t>(i) * block.size() + 17;
+			const int64_t end = off + static_cast<int64_t>(block.size());
+			const int64_t a = (off + unit - 1) / unit * unit, b = end / unit * unit;
+			xsdk64_pwrite(fd, block.data(), static_cast<size_t>(a - off), off);
+			xsdk64_pwrite(fd, block.data() + (a - off), static_cast<size_t>(b - a), a);
+			xsdk64_pwrite(fd, block.data() + (b - off), static_cast<size_t>(end - b), b);
+		}
+		::close(fd);
+		report(std::format("file: 16 KiB writes 17 bytes off, split at {} bytes: {:.1f} MB/s", unit,
+			kBlocks * block.size() / secs_since(t) / 1e6));
+	}
+	// Larger writes, aligned and 17 bytes off: what gathering a piece's blocks into one write would give.
+	for (const size_t size : { size_t{ 64 * 1024 }, size_t{ 256 * 1024 }, size_t{ 1024 * 1024 } }) {
+		std::vector<char> big(size, 'y');
+		const int count = static_cast<int>((64u << 20) / size);
+		for (const int skew : { 0, 17 }) {
+			fd = ::open(path, O_RDWR);
+			t = clock_type::now();
+			for (int i = 0; i < count; i++)
+				xsdk64_pwrite(fd, big.data(), big.size(), static_cast<int64_t>(i) * big.size() + skew);
+			::close(fd);
+			report(std::format("file: {} KiB writes, kept open, {} bytes off alignment: {:.1f} MB/s", size >> 10, skew,
+				count * size / secs_since(t) / 1e6));
+		}
+	}
 	// Read the same way.
 	fd = ::open(path, O_RDONLY);
 	t = clock_type::now();
