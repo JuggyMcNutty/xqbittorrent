@@ -11,6 +11,7 @@ import argparse
 import glob
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -65,6 +66,13 @@ class Api:
         else:
             req = urllib.request.Request(url, data=urllib.parse.urlencode(data or {}).encode())
         return self.op.open(req, timeout=60).read().decode()
+
+
+def fresh(path):
+    """An empty state folder for xqb-peer: given the last run's, it reloads that torrent from its BT_backup, refuses
+    the add as a duplicate and exits, and the console has no seeder."""
+    shutil.rmtree(path, ignore_errors=True)
+    return path
 
 
 def torrent(api, name_part):
@@ -163,7 +171,7 @@ def main():
     subprocess.run([peer_bin, "--data", os.path.join(a.work, "peer-create"), "create", src, tfile], check=True,
                    capture_output=True)
     api.post("torrents/add", {"category": "lan"}, {"torrents": ("lan.torrent", open(tfile, "rb").read())})
-    seeder = subprocess.Popen([peer_bin, "--data", os.path.join(a.work, "peer-seed"), "--port", "6990",
+    seeder = subprocess.Popen([peer_bin, "--data", fresh(os.path.join(a.work, "peer-seed")), "--port", "6990",
                                "--peer", f"{CONSOLE}:6881", "seed", tfile, os.path.dirname(src), "--seconds", "900"],
                               stdout=open(os.path.join(a.work, "seeder.log"), "w"), stderr=subprocess.STDOUT)
     t0 = time.time()
@@ -261,7 +269,7 @@ def main():
     skipped = [str(f["index"]) for f in files if "skipped" in f["name"]]
     api.post("torrents/filePrio", {"hash": pt["hash"], "id": "|".join(skipped), "priority": "0"})
     api.post("torrents/start", {"hashes": pt["hash"]})
-    pseeder = subprocess.Popen([peer_bin, "--data", os.path.join(a.work, "peer-seed2"), "--port", "6991",
+    pseeder = subprocess.Popen([peer_bin, "--data", fresh(os.path.join(a.work, "peer-seed2")), "--port", "6991",
                                 "--peer", f"{CONSOLE}:6881", "seed", ptfile, os.path.dirname(psrc), "--seconds", "300"],
                                stdout=open(os.path.join(a.work, "seeder2.log"), "w"), stderr=subprocess.STDOUT)
     wanted_done = False

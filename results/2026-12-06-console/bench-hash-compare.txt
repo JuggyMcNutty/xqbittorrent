@@ -1,0 +1,9 @@
+hashcmp: SHA-1 libtorrent: 134.1 MB/s
+hashcmp: SHA-1 wolfCrypt: 119.7 MB/s, same digest
+hashcmp: SHA-1 kernel XeCryptSha, one call: 155.2 MB/s, same digest
+hashcmp: SHA-1 kernel XeCryptShaInit/Update/Final, 16 KiB updates: 155.0 MB/s, same digest
+hashcmp: SHA-256 libtorrent: 40.3 MB/s
+hashcmp: SHA-256 wolfCrypt: 26.5 MB/s, same digest
+hashcmp: SHA-256 kernel XeCryptSha256, one call: 43.7 MB/s, same digest
+checks: 1 passed, 0 failed
+exit: status 0

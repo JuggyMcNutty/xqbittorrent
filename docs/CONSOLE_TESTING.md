@@ -112,7 +112,8 @@ seeding with `build-host/xqb-peer` (`tools/perf_run.py`, logs in `results/2026-1
 |---|---|---|---|
 | TCP and uTP (qBittorrent's default) | 2.5-5.4 MB/s | 7-9 MB/s | 2-9 MB/s, erratic |
 | TCP only | 9.1-10.1 MB/s | 9.7-11 MB/s | steady at 9.6 |
-| TCP, disk on its own thread (the console's defaults now) | 12.7 MB/s | 13.8 MB/s | steady at 13.6 |
+| TCP, disk on its own thread (hybrid torrent) | 12.7 MB/s | 13.8 MB/s | steady at 13.6 |
+| TCP, disk and hashing each on a thread (the console's defaults now): v1 / v2 / hybrid | 22.2 / 21.3 / 18.4 MB/s | 26.0 / 24.2 / 20.8 MB/s | |
 
 - **libtorrent prefers uTP between two libtorrent peers,** and on the console uTP is slow: every datagram is a call
   into XAM, and uTP's delay-based congestion control (LEDBAT) takes the console's slow draining for a congested link
@@ -121,11 +122,21 @@ seeding with `build-host/xqb-peer` (`tools/perf_run.py`, logs in `results/2026-1
 - **XAM keeps the TCP receive window at 16 KB or less** (the PC saw `snd_wnd` 16-18 KB, often a few hundred bytes,
   and was receive-window limited 81% of the time), whatever `SO_RCVBUF` asks for: a 256 KB socket receive buffer
   changed nothing. So one connection tops out near 10 MB/s; a swarm adds connections.
-- **Disk I/O and hashing now run on a thread of their own** (libtorrent-xenon's threaded posix back end, the
-  `disk_thread` preference, on by default on the console, placed on hardware thread 4). With them on the network
-  thread it was about 45% writing and 45% hashing at 10 MB/s. Threaded, 1 GB went from 10.1 to 12.7 MB/s (twice; 13.7
-  peak), 11.6 MB/s from four seeders at once; the disk thread is then about 68% hashing and 30% writing, so hashing
-  is the next limit. `tools/hw_app.py` passed 14 of 14 with it (restart, recheck, part files, delete).
+- **Disk I/O and hashing run on threads of their own** (libtorrent-xenon's threaded posix back end, the
+  `disk_thread` preference, on by default on the console): reads and writes on a disk thread (hardware thread 4),
+  piece hashes on a hash thread (2). With both on the network thread it was about 45% writing and 45% hashing at 10
+  MB/s; with only a disk thread, 12.7 MB/s on a hybrid torrent, the disk thread 68% hashing. With the hash thread as
+  well, 1 GB from one PC seeder: v1 22.2 MB/s, v2 21.3, hybrid 18.4 (twice). `tools/hw_app.py` passed 14 of 14 with
+  each (restart, recheck, part files, delete).
+- **SHA-256 is the limit for v2 and hybrid torrents:** the hash thread runs at 99% there. `xqb-bench` (each digest
+  checked): SHA-1 libtorrent 134 MB/s, wolfCrypt 120, the kernel's `XeCryptSha` 155; SHA-256 libtorrent 40, wolfCrypt
+  27, the kernel's `XeCryptSha256` (ordinal 0x313) 44. A hybrid torrent hashes everything with both. v1 torrents
+  leave the hash thread a third busy.
+- **Unaligned writes are a third as fast:** 16 KiB writes kept open run at 28 MB/s, the same 17 bytes off sector
+  alignment at 8.8 MB/s (`xqb-bench`). A v1 torrent has no pad files, so a small file ahead of a big one (an `.nfo`)
+  leaves every block of the big one unaligned: a 1 GB v1 download behind a 17-byte file ran at 4.8 MB/s. v2 and hybrid
+  torrents pad files to piece boundaries and aren't affected. Not fixed yet: writes would have to be gathered into
+  aligned runs.
 - Tried and dropped, no difference under TCP: starting the engine's threads on another core than the UI's; Asio's
   reactor trying a read before waiting (as its epoll reactor does); reading on past the buffer until would-block in
   place of `FIONREAD` (slower over uTP).

@@ -1,0 +1,7 @@
+file: write, kept open: 28.1 MB/s
+file: write, kept open, 17 bytes off alignment: 8.8 MB/s
+file: read, kept open: 49.6 MB/s
+file: write with an open per block: 28.6 MB/s (0.57 ms per block)
+file: open + close alone: 0.02 ms
+checks: 1 passed, 0 failed
+exit: status 0

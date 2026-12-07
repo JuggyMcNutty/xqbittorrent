@@ -1,6 +1,7 @@
 // xqb-peer: the app's Session as a command-line peer, for interop tests against stock clients (tests/interop).
 //
-//   xqb-peer --data DIR [--port N] create SOURCE OUT.torrent       make a torrent (v1+v2) of SOURCE
+//   xqb-peer --data DIR [--port N] [--format v1|v2|hybrid] create SOURCE OUT.torrent
+//        make a torrent of SOURCE (hybrid, v1+v2, unless --format says otherwise)
 //   xqb-peer --data DIR [--port N] [--peer IP:PORT] get TORRENT|MAGNET SAVE [--timeout S]
 //        download into SAVE, connecting to --peer; exits 0 when complete
 //   xqb-peer --data DIR [--port N] seed TORRENT SAVE --seconds S    seed SAVE's copy for S seconds
@@ -49,6 +50,7 @@ int main(int argc, char **argv)
 {
 	std::string data, peer, cmd;
 	int port = 0, timeout = 120, seconds = 30;
+	std::string format = "hybrid";
 	std::vector<std::string> args;
 	for (int i = 1; i < argc; i++) {
 		const std::string a = argv[i];
@@ -62,6 +64,8 @@ int main(int argc, char **argv)
 			timeout = std::atoi(argv[++i]);
 		else if (a == "--seconds" && i + 1 < argc)
 			seconds = std::atoi(argv[++i]);
+		else if (a == "--format" && i + 1 < argc)
+			format = argv[++i];
 		else if (cmd.empty())
 			cmd = a;
 		else
@@ -87,6 +91,7 @@ int main(int argc, char **argv)
 		p.source_path = args[0];
 		p.torrent_file_path = args[1];
 		p.piece_size = 64 * 1024;
+		p.format = format;
 		const auto id = creator.add(p);
 		for (int i = 0; i < 6000; i++) {
 			const auto t = creator.task(*id);

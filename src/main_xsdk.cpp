@@ -186,9 +186,9 @@ int main()
 	check("xqbittorrent: ImGui_ImplXsdk_Init", imgui);
 
 	xqb::console::on_home(on_home);
-	// With the "disk_thread" preference, libtorrent's disk thread does the writes and hashing: on hardware thread 4,
-	// a core neither the UI (0) nor the network thread (started from 0) is on.
-	lt::set_disk_thread_start_hook([] { xqb::console::place_current_thread(4); });
+	// With the "disk_thread" preference, libtorrent's disk thread does the writes and reads (on hardware thread 4) and
+	// its hash thread the hashing (on 2): cores of their own, apart from the UI and the network thread (both on 0).
+	lt::set_disk_thread_start_hook([](int which) { xqb::console::place_current_thread(which == 0 ? 4 : 2); });
 	// The engine's threads on hardware threads 2-5; the UI keeps 0 (console.hpp).
 	xqb::console::place_current_thread(0);
 	xqb::AppOptions o;

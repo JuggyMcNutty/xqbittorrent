@@ -4,7 +4,7 @@ xqbittorrent.xex, turns "perf_log" on (and any other preferences given as JSON),
 the PC, and prints the average and peak and the console's perf lines. Needs what tools/hw_app.py needs; also samples
 the PC side of the TCP connections with ss (tools/ss_sample.sh) into WORK/ss.log.
 
-  perf_run.py REPO NETLOG WORK [--mb N] [--prefs JSON] [--start-prefs JSON] [--seeders N]
+  perf_run.py REPO NETLOG WORK [--mb N] [--format v1|v2|hybrid] [--prefs JSON] [--start-prefs JSON] [--seeders N]
 """
 import argparse, glob, json, os, shutil, subprocess, sys, time, urllib.request
 
@@ -16,6 +16,7 @@ ap.add_argument("work")
 ap.add_argument("--mb", type=int, default=1024)
 ap.add_argument("--prefs", default="{}")
 ap.add_argument("--seeders", type=int, default=1)
+ap.add_argument("--format", default="hybrid", help="the torrent's: v1, v2 or hybrid (xqb-peer create)")
 ap.add_argument("--start-prefs", default="{}", help="preferences.json written before launch (ones taken at start)")
 a = ap.parse_args()
 sys.path.insert(0, os.path.join(a.repo, "tools"))
@@ -66,16 +67,26 @@ print("preferences:", prefs, flush=True)
 peer_bin = os.path.join(a.repo, "build-host/xqb-peer")
 src = os.path.join(a.work, f"perf{a.mb}", f"Perf payload {a.mb} MB")
 big = os.path.join(src, "payload.bin")
-tfile = os.path.join(a.work, f"perf{a.mb}.torrent")
+tfile = os.path.join(a.work, f"perf{a.mb}-{a.format}.torrent")
 if not os.path.exists(big) or os.path.getsize(big) != a.mb << 20:
     os.makedirs(src, exist_ok=True)
     with open(big, "wb") as f:
         for _ in range(a.mb):
             f.write(os.urandom(1 << 20))
-    if os.path.exists(tfile):
-        os.remove(tfile)
+    for old in glob.glob(os.path.join(a.work, f"perf{a.mb}-*.torrent")):
+        os.remove(old)
+# A second, small file: libtorrent loads a v2 torrent of a folder holding one file as a single-file torrent named
+# after the file, so the seeder looked for it one level up and never had the data. 16 KiB exactly: a v1 torrent has no
+# pad files, and a file before the payload that isn't a multiple of the disk's sectors leaves every block of it
+# unaligned, which the console writes at a third of the speed (xqb-bench: 28 MB/s aligned, 8.8 MB/s 17 bytes off).
+small = os.path.join(src, "readme.txt")
+if not os.path.exists(small) or os.path.getsize(small) != 16384:
+    with open(small, "wb") as f:
+        f.write(b"perf_run payload\n".ljust(16384, b"."))
+    for old in glob.glob(os.path.join(a.work, f"perf{a.mb}-*.torrent")):
+        os.remove(old)
 if not os.path.exists(tfile):
-    subprocess.run([peer_bin, "--data", os.path.join(a.work, "create"), "create", src, tfile], check=True,
+    subprocess.run([peer_bin, "--data", os.path.join(a.work, "create"), "--format", a.format, "create", src, tfile], check=True,
                    capture_output=True)
 api.post("torrents/add", {}, {"torrents": ("p.torrent", open(tfile, "rb").read())})
 seeders = []

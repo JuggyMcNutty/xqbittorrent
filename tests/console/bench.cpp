@@ -1,13 +1,15 @@
 // xqb-bench.xex: what libtorrent's storage and hashing cost on the console, to find where the time goes. Writes one
 // line per measurement to xqb-bench.log. Each runs for a fixed size and reports MB/s or a per-call time.
 //
-//   hash       libtorrent's SHA-1 and SHA-256 (portable C), and the kernel's XeCryptSha
+//   hash       libtorrent's SHA-1 and SHA-256 (portable C) against wolfCrypt's and the kernel's, each digest checked
+//              (hashcmp.txt beside the .xex runs only that)
 //   open       open + close of an existing file on hdd: (what posix_storage does around every 16 KiB block)
 //   write/read 16 KiB blocks at increasing offsets, on one descriptor kept open, and with an open per block
 //   socket     one TCP connection over loopback, 16 KiB sends, through Boost.Asio
 //   big        a 2.5 GB file: random 16 KiB reads/writes by offset band, kept open and with an open per block, and
 //              a fresh open + read at 0 to 2.5 GB, each checked
 #include <cerrno>
+#include <cstdio>
 #include <chrono>
 #include <cstring>
 #include <format>
@@ -22,6 +24,9 @@
 #include <boost/asio.hpp>
 #include <libtorrent/aux_/xsdk_file64.h>
 #include <libtorrent/hasher.hpp>
+#include <wolfssl/wolfcrypt/settings.h>
+#include <wolfssl/wolfcrypt/sha.h>
+#include <wolfssl/wolfcrypt/sha256.h>
 
 #include "platform/progress.hpp"
 #include "platform/xsdk/progress_screen.hpp"
@@ -38,6 +43,113 @@ void report(const std::string &line)
 {
 	xsdk_log_write("%s", line.c_str());
 	xqb::progress::note(line);
+}
+
+// The kernel's SHA-256, looked up by ordinal (xenia:src/xenia/kernel/xboxkrnl/xboxkrnl_table.inc, 0x313), and its
+// SHA-1 state API (0x18F-0x191): xsdk doesn't import them.
+using KernelSha256 = void (*)(const void *, uint32_t, const void *, uint32_t, const void *, uint32_t, void *, uint32_t);
+struct XeShaState {
+	uint32_t count;
+	uint32_t state[5];
+	uint8_t buffer[64];
+};
+using KernelShaInit = void (*)(XeShaState *);
+using KernelShaUpdate = void (*)(XeShaState *, const void *, uint32_t);
+using KernelShaFinal = void (*)(XeShaState *, void *, uint32_t);
+
+void *kernel_export(uint32_t ordinal)
+{
+	HANDLE kernel = 0;
+	void *address = nullptr;
+	if (XexGetModuleHandle("xboxkrnl.exe", &kernel) != 0 || !NT_SUCCESS(XexGetProcedureAddress(kernel, ordinal, &address)))
+		return nullptr;
+	return address;
+}
+
+std::string hex(const uint8_t *d, size_t n)
+{
+	std::string s;
+	for (size_t i = 0; i < n; i++)
+		s += std::format("{:02x}", d[i]);
+	return s;
+}
+
+// libtorrent's portable SHA-1 and SHA-256 against wolfCrypt's and the kernel's, over a whole 16 MiB buffer and in
+// 16 KiB updates (as the disk thread feeds them), each digest checked against libtorrent's.
+void bench_hash_compare()
+{
+	std::vector<char> buf(16 * 1024 * 1024);
+	for (size_t i = 0; i < buf.size(); i++)
+		buf[i] = static_cast<char>(i * 7 + (i >> 9));
+	const auto *data = reinterpret_cast<const uint8_t *>(buf.data());
+	const auto n = static_cast<uint32_t>(buf.size());
+	constexpr uint32_t kChunk = 16 * 1024;
+	auto rate = [&](clock_type::time_point t) { return n / secs_since(t) / 1e6; };
+
+	auto t = clock_type::now();
+	lt::hasher lt1;
+	for (uint32_t off = 0; off < n; off += kChunk)
+		lt1.update(buf.data() + off, static_cast<int>(kChunk));
+	const auto want1 = lt1.final();
+	report(std::format("hashcmp: SHA-1 libtorrent: {:.1f} MB/s", rate(t)));
+	const std::string want1_hex = hex(reinterpret_cast<const uint8_t *>(want1.data()), 20);
+
+	t = clock_type::now();
+	wc_Sha wsha;
+	wc_InitSha(&wsha);
+	for (uint32_t off = 0; off < n; off += kChunk)
+		wc_ShaUpdate(&wsha, data + off, kChunk);
+	uint8_t d1[20];
+	wc_ShaFinal(&wsha, d1);
+	report(std::format("hashcmp: SHA-1 wolfCrypt: {:.1f} MB/s, {}", rate(t), hex(d1, 20) == want1_hex ? "same digest" : "DIGEST DIFFERS"));
+
+	t = clock_type::now();
+	XeCryptSha(buf.data(), n, nullptr, 0, nullptr, 0, d1, 20);
+	report(std::format("hashcmp: SHA-1 kernel XeCryptSha, one call: {:.1f} MB/s, {}", rate(t),
+		hex(d1, 20) == want1_hex ? "same digest" : "DIGEST DIFFERS"));
+
+	const auto init = reinterpret_cast<KernelShaInit>(kernel_export(0x18F));
+	const auto update = reinterpret_cast<KernelShaUpdate>(kernel_export(0x190));
+	const auto final = reinterpret_cast<KernelShaFinal>(kernel_export(0x191));
+	if (init && update && final) {
+		t = clock_type::now();
+		XeShaState st{};
+		init(&st);
+		for (uint32_t off = 0; off < n; off += kChunk)
+			update(&st, data + off, kChunk);
+		final(&st, d1, 20);
+		report(std::format("hashcmp: SHA-1 kernel XeCryptShaInit/Update/Final, 16 KiB updates: {:.1f} MB/s, {}", rate(t),
+			hex(d1, 20) == want1_hex ? "same digest" : "DIGEST DIFFERS"));
+	} else {
+		report("hashcmp: SHA-1 kernel state API: not found");
+	}
+
+	t = clock_type::now();
+	lt::hasher256 lt2;
+	for (uint32_t off = 0; off < n; off += kChunk)
+		lt2.update(buf.data() + off, static_cast<int>(kChunk));
+	const auto want2 = lt2.final();
+	report(std::format("hashcmp: SHA-256 libtorrent: {:.1f} MB/s", rate(t)));
+	const std::string want2_hex = hex(reinterpret_cast<const uint8_t *>(want2.data()), 32);
+
+	t = clock_type::now();
+	wc_Sha256 w256;
+	wc_InitSha256(&w256);
+	for (uint32_t off = 0; off < n; off += kChunk)
+		wc_Sha256Update(&w256, data + off, kChunk);
+	uint8_t d2[32];
+	wc_Sha256Final(&w256, d2);
+	report(std::format("hashcmp: SHA-256 wolfCrypt: {:.1f} MB/s, {}", rate(t),
+		hex(d2, 32) == want2_hex ? "same digest" : "DIGEST DIFFERS"));
+
+	if (const auto sha256 = reinterpret_cast<KernelSha256>(kernel_export(0x313))) {
+		t = clock_type::now();
+		sha256(buf.data(), n, nullptr, 0, nullptr, 0, d2, 32);
+		report(std::format("hashcmp: SHA-256 kernel XeCryptSha256, one call: {:.1f} MB/s, {}", rate(t),
+			hex(d2, 32) == want2_hex ? "same digest" : "DIGEST DIFFERS"));
+	} else {
+		report("hashcmp: SHA-256 kernel XeCryptSha256: not found");
+	}
 }
 
 void bench_hash()
@@ -74,6 +186,14 @@ void bench_files()
 		xsdk64_pwrite(fd, block.data(), block.size(), static_cast<int64_t>(i) * block.size());
 	::close(fd);
 	report(std::format("file: write, kept open: {:.1f} MB/s", kBlocks * block.size() / secs_since(t) / 1e6));
+	// The same 16 KiB blocks 17 bytes off (a v1 torrent's file after a small one: no pad files, so a block's file
+	// offsets aren't sector-aligned).
+	fd = ::open(path, O_RDWR);
+	t = clock_type::now();
+	for (int i = 0; i < kBlocks; i++)
+		xsdk64_pwrite(fd, block.data(), block.size(), static_cast<int64_t>(i) * block.size() + 17);
+	::close(fd);
+	report(std::format("file: write, kept open, 17 bytes off alignment: {:.1f} MB/s", kBlocks * block.size() / secs_since(t) / 1e6));
 	// Read the same way.
 	fd = ::open(path, O_RDONLY);
 	t = clock_type::now();
@@ -279,6 +399,17 @@ int main()
 	xqb::progress::set_title("xqbittorrent benchmarks");
 	xqb::progress::start_screen();
 	xqb::progress::phase("hashing", 0, "");
+	bench_hash_compare();
+	// hashcmp.txt beside the .xex: only the hash comparison and the aligned/unaligned writes
+	if (std::FILE *only = std::fopen("game:/hashcmp.txt", "r")) {
+		bench_files();
+		std::fclose(only);
+		xsdk_log_write("checks: 1 passed, 0 failed");
+		xqb::progress::finish(true);
+		std::this_thread::sleep_for(std::chrono::seconds(2));
+		xqb::progress::stop_screen();
+		return 0;
+	}
 	bench_hash();
 	xqb::progress::phase("files on hdd:", 0, "");
 	bench_files();

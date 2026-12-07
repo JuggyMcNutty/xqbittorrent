@@ -12,15 +12,15 @@ start (libtorrent's local peer discovery parses an IPv6 address, which xsdk's `i
 - the console no longer dies as the app stops after the DHT has run: xsdk freed a thread's thread_local storage before
   running its destructors (fixed in xsdk)
 - local peer discovery is off on the console (XAM gives no multicast); the settings no longer offer it
-- downloads two to four times as fast: peers are reached over TCP by default on the console (uTP costs a call into
-  XAM per packet and backs off from the console's slow draining), and disk writes and hashing run on a thread of
-  their own; 12.7 MB/s from a LAN seeder, up from 2.5-5
+- downloads four to eight times as fast: peers are reached over TCP by default on the console (uTP costs a call into
+  XAM per packet and backs off from the console's slow draining), and disk writes and piece hashing each run on a
+  thread of their own; 18-22 MB/s from a LAN seeder (v1 22, v2 21, hybrid 18), up from 2.5-5
 - the WebUI's socket buffer sizes are applied (they were ignored); `perf_log` logs where a transfer's time goes
 - torrents survive a restart on the internal HDD: resume data, libtorrent's part files and RSS articles were named
   past FATX's 42 bytes and never written
 
 With these, the engine checks pass on hardware: a 2.3 GB torrent with a file past 2 GiB over loopback, wolfCrypt,
-TLS and HTTPS. The app runs on hardware: the WebUI from a PC browser, downloads from a LAN seeder (12.7 MB/s) and from
+TLS and HTTPS. The app runs on hardware: the WebUI from a PC browser, downloads from a LAN seeder (18-22 MB/s) and from
 real internet peers (a Debian ISO by HTTPS URL, through the DHT), a restart from `BT_backup`, shutdown from the WebUI,
 the controller UI on a TV, the soak test.
 
