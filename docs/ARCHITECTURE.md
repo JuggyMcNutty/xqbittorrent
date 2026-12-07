@@ -32,7 +32,7 @@ results/           logs from console runs
 
 ```
 +-----------------------------+   +--------------------------------+
-| Console UI (src/ui, ImGui)  |   | qBittorrent WebUI (stock)      |
+| Console UI (src/ui, ImGui)  |   | WebUI (VueTorrent)             |
 +--------------+--------------+   +---------------+----------------+
                |  in-process                      | HTTP(S) :8080, /api/v2
                v                                  v
