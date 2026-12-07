@@ -14,8 +14,7 @@ controller-friendly console UI and qBittorrent's own WebUI served from the conso
 **Alpha.** The engine runs on a real console: on a JTAG Jasper (kernel 17559), libtorrent seeds and downloads over
 loopback to the internal HDD (a 2.3 GB torrent with one file past 2 GiB, byte for byte), and TLS reaches HTTPS
 trackers with verified certificates. The app runs there too: the stock WebUI from a PC, downloads from a LAN seeder and
-from real internet peers (a Debian ISO through the DHT), restarts from `BT_backup`. The controller UI hasn't been tried
-on a TV in hand yet. Everything is also tested on Linux in CI against stock qBittorrent.
+from real internet peers (a Debian ISO through the DHT), restarts from `BT_backup`, the controller UI on a TV. Everything is also tested on Linux in CI against stock qBittorrent.
 [docs/CONSOLE_TESTING.md](docs/CONSOLE_TESTING.md) has the hardware results and what's left; [docs/COMPAT.md](docs/COMPAT.md)
 what matches qBittorrent.
 
@@ -31,7 +30,7 @@ what matches qBittorrent.
 | Stock WebUI + API v2 (0 differences from stock qbittorrent-nox, call by call) | CI (`api_check.py`, `gui_check.py` in Chromium) |
 | Recovery after power loss (SIGKILL mid-download, three times) | CI (`crash_check.py`) |
 | Controller UI at 720p | done; rendered and driven by a simulated gamepad in CI; not yet seen on a TV |
-| On a real console | engine checks pass; WebUI from a PC, LAN and internet downloads, restart; UI on a TV in hand and soak still to do ([list](docs/CONSOLE_TESTING.md)) |
+| On a real console | engine checks, WebUI from a PC, LAN and internet downloads, restart, soak, controller UI on a TV ([list](docs/CONSOLE_TESTING.md)) |
 
 ## Goals for v1
 
@@ -72,8 +71,9 @@ The core is portable and also builds on Linux, where the unit and interop tests 
 - **No search plugins** (they are Python upstream).
 - **Limits:** 150 connections (XAM gives 232 sockets), a small file pool (xsdk has 32 descriptors), and libtorrent's
   buffers kept small for 512 MB of memory shared with the GPU.
-- **Speed:** from a PC seeder on the LAN, 4.5-8 MB/s average and 8-10 MB/s peak; from internet peers, 1.6 MB/s
-  average and 5.9 MB/s peak on one public torrent.
+- **Speed:** from a PC seeder on the LAN, 9-10 MB/s a connection (XAM keeps TCP's receive window at 16 KB); from
+  internet peers, 1.6 MB/s average and 5.9 MB/s peak on one public torrent (before TCP became the default). uTP is
+  slow on the console, so peers are reached over TCP by default.
 
 ## Building
 

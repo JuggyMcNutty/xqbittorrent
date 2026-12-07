@@ -52,10 +52,10 @@ Logs in `results/2026-12-05-console/`.
       title. A public torrent added by HTTPS URL (Debian netinst, 809 MB) downloaded from real peers in 8 min 16 s
       (1.63 MB/s average, 5.86 MB/s peak, 14 peers; its tracker was down, the DHT found them, 304 nodes)
 - [x] the controller UI at 720p on the console (`shot.txt`): tabs, footer with the WebUI's address, DHT nodes, free
-      space, connection. Not yet seen on a TV with a controller in hand
-- [ ] the USB Ethernet adapter (`CUsbEnet_retail.xex` in DashLaunch's `launch.ini` before Xbdm): the LAN download
-      through it ran at the built-in NIC's rate (4.5 MB/s average, 8.8 peak); whether the traffic went through it, or
-      the disk or libtorrent caps near 8-10 MB/s, isn't known yet
+      space, connection; and by hand on a TV with a controller (2026-12-06): adding `.torrent` files from `hdd:`,
+      details, actions, magnet entry, settings, About, quitting and coming back
+- [x] the USB gigabit adapter (`CUsbEnet_retail.xex` in DashLaunch's `launch.ini` before Xbdm): FTP runs past
+      100 Mbit/s; a download from a PC 9-10 MB/s over TCP, XAM's 16 KB receive window the limit (below)
 - [x] why loopback transfers top out near 3 MB/s: most likely the one disk. Over loopback the seeder reads and the
       leecher writes on the same HDD at once, so it seeks between them; a download from a PC on the LAN, which only
       writes, peaks at 8-10 MB/s on the same title and disk, and `xqb-bench` measured loopback TCP at 102 MB/s and
@@ -102,6 +102,31 @@ python3 tools/xbdm.py rmtree 'Hdd:\xqbt-test'      # what the tests leave on hdd
 - It exits 0 if the log ends without any `FAIL` line.
 
 Results are kept in `results/<date>-console/`.
+
+## Download speed (2026-12-06)
+
+Through the USB gigabit adapter (`CUsbEnet_retail.xex` in DashLaunch's `launch.ini`, before Xbdm), 1 GB from a PC
+seeding with `build-host/xqb-peer` (`tools/perf_run.py`, logs in `results/2026-12-06-console/perf-1gb-*.txt`):
+
+| | Average | Peak | 5 s samples |
+|---|---|---|---|
+| TCP and uTP (qBittorrent's default) | 2.5-5.4 MB/s | 7-9 MB/s | 2-9 MB/s, erratic |
+| TCP only, the console's default now | 9.1-10.1 MB/s | 9.7-11 MB/s | steady at 9.6 |
+
+- **libtorrent prefers uTP between two libtorrent peers,** and on the console uTP is slow: every datagram is a call
+  into XAM, and uTP's delay-based congestion control (LEDBAT) takes the console's slow draining for a congested link
+  and backs off. The console's default for qBittorrent's "Peer connection protocol" is now TCP (it can be changed in
+  the WebUI's options; peers can still reach us over uTP when it's set back to both).
+- **XAM keeps the TCP receive window at 16 KB or less** (the PC saw `snd_wnd` 16-18 KB, often a few hundred bytes,
+  and was receive-window limited 81% of the time), whatever `SO_RCVBUF` asks for: a 256 KB socket receive buffer
+  changed nothing. So one connection tops out near 10 MB/s; a swarm adds connections.
+- **At 10 MB/s the network thread is about 45% writing and 45% hashing** (the posix disk back end runs both on it),
+  so a faster total would need hashing on a thread of its own.
+- Tried and dropped, no difference under TCP: starting the engine's threads on another core than the UI's; Asio's
+  reactor trying a read before waiting (as its epoll reactor does); reading on past the buffer until would-block in
+  place of `FIONREAD` (slower over uTP).
+- `perf_log` (a preference; `perf_run.py` sets it) logs where a transfer's time goes every 5 s: payload and wire rate,
+  the network thread's share writing, hashing and reading, socket reads a second, and the peers.
 
 ## FATX's 42-byte names (2026-12-06)
 

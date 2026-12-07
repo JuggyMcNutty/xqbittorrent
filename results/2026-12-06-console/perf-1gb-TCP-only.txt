@@ -1,0 +1,27 @@
+preferences: {'perf_log': True, 'bittorrent_protocol': 1}
+RESULT: 1024 MB complete in 118 s: 9.07 MB/s average, 9.74 MB/s peak
+perf: payload 1.08 MB/s (wire 1.08, redundant 0.00); disk busy write 8% hash 5% read 0%, 1.18 ms a block write; 72 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.34 MB/s (wire 9.35, redundant 0.00); disk busy write 44% hash 44% read 0%, 0.78 ms a block write; 572 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.59 MB/s (wire 9.59, redundant 0.00); disk busy write 44% hash 45% read 0%, 0.75 ms a block write; 585 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.55 MB/s (wire 9.56, redundant 0.00); disk busy write 43% hash 45% read 0%, 0.73 ms a block write; 599 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.60 MB/s (wire 9.61, redundant 0.00); disk busy write 44% hash 45% read 0%, 0.74 ms a block write; 586 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.16 MB/s (wire 9.17, redundant 0.00); disk busy write 46% hash 43% read 0%, 0.83 ms a block write; 559 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.64 MB/s (wire 9.65, redundant 0.00); disk busy write 44% hash 45% read 0%, 0.74 ms a block write; 589 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.56 MB/s (wire 9.57, redundant 0.00); disk busy write 45% hash 44% read 0%, 0.76 ms a block write; 602 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.71 MB/s (wire 9.72, redundant 0.00); disk busy write 44% hash 45% read 0%, 0.74 ms a block write; 593 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.65 MB/s (wire 9.66, redundant 0.00); disk busy write 44% hash 45% read 0%, 0.75 ms a block write; 589 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.63 MB/s (wire 9.64, redundant 0.00); disk busy write 44% hash 45% read 0%, 0.74 ms a block write; 604 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.72 MB/s (wire 9.73, redundant 0.00); disk busy write 44% hash 45% read 0%, 0.74 ms a block write; 593 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.53 MB/s (wire 9.54, redundant 0.00); disk busy write 43% hash 45% read 0%, 0.74 ms a block write; 602 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.50 MB/s (wire 9.50, redundant 0.00); disk busy write 42% hash 45% read 0%, 0.73 ms a block write; 583 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.49 MB/s (wire 9.49, redundant 0.00); disk busy write 44% hash 45% read 0%, 0.76 ms a block write; 597 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.75 MB/s (wire 9.76, redundant 0.00); disk busy write 44% hash 46% read 0%, 0.74 ms a block write; 595 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.76 MB/s (wire 9.77, redundant 0.00); disk busy write 43% hash 46% read 0%, 0.72 ms a block write; 596 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.54 MB/s (wire 9.54, redundant 0.00); disk busy write 44% hash 44% read 0%, 0.75 ms a block write; 597 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.72 MB/s (wire 9.73, redundant 0.00); disk busy write 44% hash 45% read 0%, 0.74 ms a block write; 593 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.66 MB/s (wire 9.66, redundant 0.00); disk busy write 44% hash 45% read 0%, 0.74 ms a block write; 589 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.63 MB/s (wire 9.64, redundant 0.00); disk busy write 43% hash 45% read 0%, 0.74 ms a block write; 604 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.66 MB/s (wire 9.67, redundant 0.00); disk busy write 43% hash 46% read 0%, 0.73 ms a block write; 589 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 9.54 MB/s (wire 9.55, redundant 0.00); disk busy write 43% hash 44% read 0%, 0.74 ms a block write; 582 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 1.18 MB/s (wire 1.18, redundant 0.00); disk busy write 6% hash 6% read 0%, 0.79 ms a block write; 72 socket reads/s; peers 0 unchoking us, 0 we request from, 0 waiting on disk
+exit: ['exit: status 0']

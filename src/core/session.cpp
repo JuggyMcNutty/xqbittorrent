@@ -414,6 +414,9 @@ void Session::apply_preferences()
 	pack.set_int(sp::max_out_request_queue, i("request_queue_size", 250));
 	pack.set_int(sp::max_allowed_in_request_queue, i("max_outstanding_block_requests", 500));
 	pack.set_int(sp::connection_speed, i("connection_speed", 30));
+	// The socket buffers, as qBittorrent passes them (0: the system's). Set on every peer socket as it's made.
+	pack.set_int(sp::send_socket_buffer_size, i("socket_send_buffer_size"));
+	pack.set_int(sp::recv_socket_buffer_size, i("socket_receive_buffer_size"));
 	pack.set_int(sp::file_pool_size, std::clamp(i("file_pool_size", 8), 2, 16));
 	pack.set_int(sp::send_buffer_watermark, i("send_buffer_watermark", 256) * 1024);
 	pack.set_int(sp::send_buffer_low_watermark, i("send_buffer_low_watermark", 10) * 1024);
@@ -1147,14 +1150,34 @@ void Session::run()
 namespace {
 struct StatsIndices {
 	int dht_nodes = -1, has_incoming = -1, queued_io = -1, peers = -1;
+	// For the "perf_log" preference: where a transfer's time goes, logged every 5 s.
+	int recv_payload = -1, recv_bytes = -1, write_time = -1, hash_time = -1, read_time = -1, blocks_written = -1,
+		on_read = -1, down_disk = -1, down_unchoked = -1, down_requests = -1, redundant = -1;
 	StatsIndices()
 	{
 		dht_nodes = lt::find_metric_idx("dht.dht_nodes");
 		has_incoming = lt::find_metric_idx("net.has_incoming_connections");
 		queued_io = lt::find_metric_idx("disk.queued_disk_jobs");
 		peers = lt::find_metric_idx("peer.num_peers_connected");
+		recv_payload = lt::find_metric_idx("net.recv_payload_bytes");
+		recv_bytes = lt::find_metric_idx("net.recv_bytes");
+		write_time = lt::find_metric_idx("disk.disk_write_time");
+		hash_time = lt::find_metric_idx("disk.disk_hash_time");
+		read_time = lt::find_metric_idx("disk.disk_read_time");
+		blocks_written = lt::find_metric_idx("disk.num_blocks_written");
+		on_read = lt::find_metric_idx("net.on_read_counter");
+		down_disk = lt::find_metric_idx("peer.num_peers_down_disk");
+		down_unchoked = lt::find_metric_idx("peer.num_peers_down_unchoked");
+		down_requests = lt::find_metric_idx("peer.num_peers_down_requests");
+		redundant = lt::find_metric_idx("net.recv_redundant_bytes");
 	}
 };
+// The previous perf sample, to log differences.
+struct PerfSample {
+	std::chrono::steady_clock::time_point at{};
+	std::vector<int64_t> c;
+};
+PerfSample g_perf_last;
 std::atomic<int> g_dht_nodes{ 0 };
 std::atomic<bool> g_has_incoming{ false };
 std::atomic<int64_t> g_queued_io{ 0 };
@@ -1185,6 +1208,34 @@ void Session::handle_alerts()
 				g_queued_io = c[static_cast<size_t>(idx.queued_io)];
 			if (idx.peers >= 0)
 				g_peers = c[static_cast<size_t>(idx.peers)];
+			if (prefs_.value<bool>("perf_log")) {
+				const auto now = std::chrono::steady_clock::now();
+				auto at = [&](int i) { return i >= 0 ? c[static_cast<size_t>(i)] : 0; };
+				auto was = [&](int i) {
+					return i >= 0 && static_cast<size_t>(i) < g_perf_last.c.size() ? g_perf_last.c[static_cast<size_t>(i)] : 0;
+				};
+				const double dt = std::chrono::duration<double>(now - g_perf_last.at).count();
+				if (!g_perf_last.c.empty() && dt >= 5) {
+					auto per_s = [&](int i) { return (at(i) - was(i)) / dt; };
+					// Disk times are microseconds summed over jobs: as a share of the wall clock, how busy the
+					// network thread was with each (the posix back end runs disk jobs on it).
+					auto busy = [&](int i) { return (at(i) - was(i)) / (dt * 1e4); };
+					const double blocks = static_cast<double>(at(idx.blocks_written) - was(idx.blocks_written));
+					platform::log(std::format(
+									  "perf: payload {:.2f} MB/s (wire {:.2f}, redundant {:.2f}); disk busy write {:.0f}% "
+									  "hash {:.0f}% read {:.0f}%, {:.2f} ms a block write; {:.0f} socket reads/s; peers "
+									  "{} unchoking us, {} we request from, {} waiting on disk",
+									  per_s(idx.recv_payload) / 1e6, per_s(idx.recv_bytes) / 1e6, per_s(idx.redundant) / 1e6,
+									  busy(idx.write_time), busy(idx.hash_time), busy(idx.read_time),
+									  blocks > 0 ? (at(idx.write_time) - was(idx.write_time)) / blocks / 1000.0 : 0.0,
+									  per_s(idx.on_read), at(idx.down_unchoked), at(idx.down_requests), at(idx.down_disk)),
+						platform::LogType::info);
+				}
+				if (g_perf_last.c.empty() || dt >= 5) {
+					g_perf_last.at = now;
+					g_perf_last.c.assign(c.begin(), c.end());
+				}
+			}
 		} else if (auto *sr = lt::alert_cast<lt::save_resume_data_alert>(a)) {
 			write_resume(to_hex_id(sr->params.info_hashes), sr->params);
 			outstanding_resume_--;

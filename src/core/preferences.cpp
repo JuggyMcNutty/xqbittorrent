@@ -59,7 +59,14 @@ json Preferences::defaults()
 		{ "autorun_on_torrent_added_enabled", false },
 		{ "torrent_content_remove_option", "Delete" },
 		// Connection
+		// qBittorrent's "Peer connection protocol": 0 TCP and uTP, 1 TCP, 2 uTP. TCP on the console: XAM costs a call
+		// per UDP datagram, and uTP's delay-based control backs off from the console's slow draining; a LAN download
+		// ran at 2.5-5 MB/s over uTP and 9-10 MB/s over TCP (docs/CONSOLE_TESTING.md).
+#ifdef __XSDK__
+		{ "bittorrent_protocol", 1 },
+#else
 		{ "bittorrent_protocol", 0 },
+#endif
 		{ "listen_port", 6881 },
 		{ "random_port", false },
 		{ "upnp", true },
@@ -274,6 +281,8 @@ json Preferences::defaults()
 		{ "torrent_files_finished_backup_dir", "backup" },
 		{ "torrent_files_finished_backup_dir_enabled", false },
 		{ "webtorrent_stun_server", "stun.l.google.com:19302" },
+		// This port's own: log where a transfer's time goes every 5 s (src/core/session.cpp).
+		{ "perf_log", false },
 		{ "dht_bootstrap_nodes",
 			"dht.libtorrent.org:25401, dht.transmissionbt.com:6881, router.bittorrent.com:6881" },
 	};

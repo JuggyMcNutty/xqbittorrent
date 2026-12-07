@@ -1,0 +1,3 @@
+preferences: {'perf_log': True}
+RESULT: 1024 MB complete in 106 s: 10.09 MB/s average, 10.82 MB/s peak
+exit: ['exit: status 0']
