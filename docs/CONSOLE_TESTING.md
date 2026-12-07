@@ -113,7 +113,9 @@ seeding with `build-host/xqb-peer` (`tools/perf_run.py`, logs in `results/2026-1
 | TCP and uTP (qBittorrent's default) | 2.5-5.4 MB/s | 7-9 MB/s | 2-9 MB/s, erratic |
 | TCP only | 9.1-10.1 MB/s | 9.7-11 MB/s | steady at 9.6 |
 | TCP, disk on its own thread (hybrid torrent) | 12.7 MB/s | 13.8 MB/s | steady at 13.6 |
-| TCP, disk and hashing each on a thread (the console's defaults now): v1 / v2 / hybrid | 22.2 / 21.3 / 18.4 MB/s | 26.0 / 24.2 / 20.8 MB/s | |
+| TCP, disk and hashing each on a thread: v1 / v2 / hybrid | 22.2 / 21.3 / 18.4 MB/s | 26.0 / 24.2 / 20.8 MB/s | |
+| Two hash threads (the console's defaults now): v1 / v2 / hybrid | 22.2 / 22.2 / 22.2 MB/s | 26.0 / 25.7 / 25.6 MB/s | |
+| v1 with its big file 17 bytes off alignment, write-behind | 9.9 MB/s (5.05 before) | 11.1 MB/s | |
 
 - **libtorrent prefers uTP between two libtorrent peers,** and on the console uTP is slow: every datagram is a call
   into XAM, and uTP's delay-based congestion control (LEDBAT) takes the console's slow draining for a congested link
@@ -128,15 +130,19 @@ seeding with `build-host/xqb-peer` (`tools/perf_run.py`, logs in `results/2026-1
   MB/s; with only a disk thread, 12.7 MB/s on a hybrid torrent, the disk thread 68% hashing. With the hash thread as
   well, 1 GB from one PC seeder: v1 22.2 MB/s, v2 21.3, hybrid 18.4 (twice). `tools/hw_app.py` passed 14 of 14 with
   each (restart, recheck, part files, delete).
-- **SHA-256 is the limit for v2 and hybrid torrents:** the hash thread runs at 99% there. `xqb-bench` (each digest
+- **SHA-256 was the limit for v2 and hybrid torrents** with one hash thread (99% busy); two (qBittorrent's
+  `hashing_threads`, 2 on the console, on hardware threads 2 and 5) took both to 22.2 MB/s. `xqb-bench` (each digest
   checked): SHA-1 libtorrent 134 MB/s, wolfCrypt 120, the kernel's `XeCryptSha` 155; SHA-256 libtorrent 40, wolfCrypt
   27, the kernel's `XeCryptSha256` (ordinal 0x313) 44. A hybrid torrent hashes everything with both. v1 torrents
   leave the hash thread a third busy.
-- **Unaligned writes are a third as fast:** 16 KiB writes kept open run at 28 MB/s, the same 17 bytes off sector
-  alignment at 8.8 MB/s (`xqb-bench`). A v1 torrent has no pad files, so a small file ahead of a big one (an `.nfo`)
-  leaves every block of the big one unaligned: a 1 GB v1 download behind a 17-byte file ran at 4.8 MB/s. v2 and hybrid
-  torrents pad files to piece boundaries and aren't affected. Not fixed yet: writes would have to be gathered into
-  aligned runs.
+- **Unaligned writes are slow:** 16 KiB writes kept open run at 28 MB/s, 4096 bytes off at 55 MB/s, but 512, 2048 or
+  17 bytes off at 9-13 MB/s; splitting one at 4 KiB doesn't help, and bigger unaligned writes stay slow (`xqb-bench`).
+  Growing a file: 16 KiB appends 25 MB/s, 17 bytes in 16 MB/s, 64 KiB appends 52 MB/s. A v1 torrent has no pad files,
+  so a small file ahead of a big one (an `.nfo`) leaves every block of the big one unaligned: a 1 GB v1 download
+  behind a 17-byte file ran at 5 MB/s. libtorrent-xenon now holds unaligned blocks and writes them in 64 KiB runs from
+  a 4 KiB boundary (aligned blocks still go straight to disk; held data is written within 5 s, past 2 MiB, and before
+  release, recheck, move, rename and delete): 9.9 MB/s, twice as fast, the rest the disk's own cost. Holding aligned
+  blocks too cost 8% and was dropped. v2 and hybrid torrents pad files to piece boundaries and aren't affected.
 - Tried and dropped, no difference under TCP: starting the engine's threads on another core than the UI's; Asio's
   reactor trying a read before waiting (as its epoll reactor does); reading on past the buffer until would-block in
   place of `FIONREAD` (slower over uTP).

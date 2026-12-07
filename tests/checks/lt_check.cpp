@@ -107,7 +107,7 @@ std::string first_error(lt::session &s)
 
 } // namespace
 
-bool lt_loopback_transfer(const std::string &dir, int64_t bytes, std::string *report, bool disk_thread)
+bool lt_loopback_transfer(const std::string &dir, int64_t bytes, std::string *report, bool disk_thread, bool v1_only)
 {
 	std::error_code fs_ec;
 	fs::remove_all(fs::path(dir) / "seed", fs_ec);
@@ -125,7 +125,7 @@ bool lt_loopback_transfer(const std::string &dir, int64_t bytes, std::string *re
 
 	lt::file_storage files;
 	lt::add_files(files, (seed_dir / "payload").string());
-	lt::create_torrent ct(files, 256 * 1024);
+	lt::create_torrent ct(files, 256 * 1024, v1_only ? lt::create_torrent::v1_only : lt::create_flags_t{});
 	lt::error_code ec;
 	lt::set_piece_hashes(ct, seed_dir.string(), ec);
 	if (ec) {

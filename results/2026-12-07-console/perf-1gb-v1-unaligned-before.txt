@@ -1,0 +1,6 @@
+RESULT: 1024 MB complete in 222 s: 4.85 MB/s average, 5.54 MB/s peak
+exit: ['exit: status 0']
+perf: payload 5.15 MB/s (wire 5.15, redundant 0.00); disk busy write 79% hash 4% read 20%, 2.51 ms a block write; 774 socket reads/s; peers 1 unchoking us, 1 we request from, 1 waiting on disk
+perf: payload 5.02 MB/s (wire 5.02, redundant 0.00); disk busy write 81% hash 4% read 18%, 2.68 ms a block write; 753 socket reads/s; peers 1 unchoking us, 1 we request from, 0 waiting on disk
+perf: payload 4.93 MB/s (wire 4.93, redundant 0.00); disk busy write 80% hash 4% read 19%, 2.66 ms a block write; 739 socket reads/s; peers 1 unchoking us, 1 we request from, 1 waiting on disk
+perf: payload 5.35 MB/s (wire 5.36, redundant 0.00); disk busy write 79% hash 4% read 20%, 2.42 ms a block write; 811 socket reads/s; peers 1 unchoking us, 1 we request from, 1 waiting on disk

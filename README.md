@@ -19,8 +19,8 @@ from real internet peers (a Debian ISO through the DHT), restarts from `BT_backu
 [docs/CONSOLE_TESTING.md](docs/CONSOLE_TESTING.md) has the hardware results and what's left; [docs/COMPAT.md](docs/COMPAT.md)
 what matches qBittorrent.
 
-> **Use `main`, not v0.1.0, on a console.** v0.1.0 was released before the first hardware run and crashes at start
-> there (fixed since: see RELEASE_NOTES.md). A v0.1.1 release is due once the app has run on hardware.
+> **Use v0.1.1 or later on a console.** v0.1.0 was released before the first hardware run and crashes at start there
+> (see RELEASE_NOTES.md).
 
 | Area | State |
 |---|---|
@@ -72,7 +72,8 @@ The core is portable and also builds on Linux, where the unit and interop tests 
 - **No search plugins** (they are Python upstream).
 - **Limits:** 150 connections (XAM gives 232 sockets), a small file pool (xsdk has 32 descriptors), and libtorrent's
   buffers kept small for 512 MB of memory shared with the GPU.
-- **Speed:** from a PC seeder on the LAN, 18-22 MB/s (SHA-256 limits v2 and hybrid torrents); from
+- **Speed:** from a PC seeder on the LAN, 22 MB/s (about half that for a v1 torrent whose big file sits unaligned
+  behind a small one); from
   internet peers, 1.6 MB/s average and 5.9 MB/s peak on one public torrent (before TCP became the default). uTP is
   slow on the console, so peers are reached over TCP by default.
 

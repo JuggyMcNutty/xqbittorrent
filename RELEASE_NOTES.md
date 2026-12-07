@@ -1,7 +1,19 @@
-# Unreleased (on `main`)
+# xqbittorrent v0.1.1 (alpha)
 
-Fixes from the first runs on a console (JTAG Jasper, kernel 17559). **v0.1.0 doesn't work on hardware:** it crashes at
-start (libtorrent's local peer discovery parses an IPv6 address, which xsdk's `inet_pton` refused). On `main`:
+The first release tested on a console (JTAG Jasper, kernel 17559). **v0.1.0 doesn't work on hardware:** it crashes at
+start (libtorrent's local peer discovery parses an IPv6 address, which xsdk's `inet_pton` refused). Use this one.
+
+**Install:** unzip `xqbittorrent-v0.1.1.zip`, copy the `xqbittorrent` folder to the console (for example
+`Hdd:\Apps\xqbittorrent`), and launch `xqbittorrent.xex`. START > About shows the WebUI's address, a QR code for it,
+and its temporary password. Settings and resume data from v0.1.0 (`Hdd:\xqbittorrent\`) are read as they are.
+
+New since v0.1.0:
+
+- **The WebUI is [VueTorrent](https://github.com/VueTorrent/VueTorrent)** (v2.38.0, unmodified): a modern, mobile-
+  friendly UI on qBittorrent's API. qBittorrent's own WebUI still works as the alternative WebUI.
+- qBittorrent 5.1's per-torrent SSL parameters (`torrents/SSLParameters`, `setSSLParameters`)
+
+Fixes and speed:
 
 - IPv6 address text parsed and printed (`src/compat/inet.c`); the crash is gone
 - titles ask XAM for 200 TCP + 32 UDP sockets (they got the default 32)
@@ -13,16 +25,23 @@ start (libtorrent's local peer discovery parses an IPv6 address, which xsdk's `i
   running its destructors (fixed in xsdk)
 - local peer discovery is off on the console (XAM gives no multicast); the settings no longer offer it
 - downloads four to eight times as fast: peers are reached over TCP by default on the console (uTP costs a call into
-  XAM per packet and backs off from the console's slow draining), and disk writes and piece hashing each run on a
-  thread of their own; 18-22 MB/s from a LAN seeder (v1 22, v2 21, hybrid 18), up from 2.5-5
+  XAM per packet and backs off from the console's slow draining), disk writes run on a thread of their own and piece
+  hashing on two more; 22 MB/s from a LAN seeder for v1, v2 and hybrid torrents alike, up from 2.5-5
+- a v1 torrent whose big file comes after a small one (its blocks unaligned on disk) downloads twice as fast: its
+  writes are gathered into aligned runs (9.9 MB/s, up from 5)
+- a failed disk write (a full disk) is reported to libtorrent; it was ignored
 - the WebUI's socket buffer sizes are applied (they were ignored); `perf_log` logs where a transfer's time goes
 - torrents survive a restart on the internal HDD: resume data, libtorrent's part files and RSS articles were named
   past FATX's 42 bytes and never written
 
 With these, the engine checks pass on hardware: a 2.3 GB torrent with a file past 2 GiB over loopback, wolfCrypt,
-TLS and HTTPS. The app runs on hardware: the WebUI from a PC browser, downloads from a LAN seeder (18-22 MB/s) and from
+TLS and HTTPS. The app runs on hardware: the WebUI from a PC browser, downloads from a LAN seeder (22 MB/s) and from
 real internet peers (a Debian ISO by HTTPS URL, through the DHT), a restart from `BT_backup`, shutdown from the WebUI,
 the controller UI on a TV, the soak test.
+
+Known limits: IPv4 only; no search plugins; foreground only; no local peer discovery (no multicast for titles); one
+TCP connection tops out near 10-25 MB/s (XAM keeps the receive window at 16 KB); a v1 torrent with its big file
+unaligned on disk downloads at about half speed. See `docs/COMPAT.md` and `docs/CONSOLE_TESTING.md`.
 
 # xqbittorrent v0.1.0 (alpha)
 

@@ -4,7 +4,8 @@ xqbittorrent.xex, turns "perf_log" on (and any other preferences given as JSON),
 the PC, and prints the average and peak and the console's perf lines. Needs what tools/hw_app.py needs; also samples
 the PC side of the TCP connections with ss (tools/ss_sample.sh) into WORK/ss.log.
 
-  perf_run.py REPO NETLOG WORK [--mb N] [--format v1|v2|hybrid] [--prefs JSON] [--start-prefs JSON] [--seeders N]
+  perf_run.py REPO NETLOG WORK [--mb N] [--format v1|v2|hybrid] [--small-bytes N] [--prefs JSON] [--start-prefs JSON]
+              [--seeders N]
 """
 import argparse, glob, json, os, shutil, subprocess, sys, time, urllib.request
 
@@ -17,6 +18,8 @@ ap.add_argument("--mb", type=int, default=1024)
 ap.add_argument("--prefs", default="{}")
 ap.add_argument("--seeders", type=int, default=1)
 ap.add_argument("--format", default="hybrid", help="the torrent's: v1, v2 or hybrid (xqb-peer create)")
+ap.add_argument("--small-bytes", type=int, default=16384,
+                help="the small file ahead of the payload; not a multiple of 4096 leaves a v1 torrent's payload unaligned")
 ap.add_argument("--start-prefs", default="{}", help="preferences.json written before launch (ones taken at start)")
 a = ap.parse_args()
 sys.path.insert(0, os.path.join(a.repo, "tools"))
@@ -80,9 +83,11 @@ if not os.path.exists(big) or os.path.getsize(big) != a.mb << 20:
 # pad files, and a file before the payload that isn't a multiple of the disk's sectors leaves every block of it
 # unaligned, which the console writes at a third of the speed (xqb-bench: 28 MB/s aligned, 8.8 MB/s 17 bytes off).
 small = os.path.join(src, "readme.txt")
-if not os.path.exists(small) or os.path.getsize(small) != 16384:
+if not os.path.exists(small) or os.path.getsize(small) != a.small_bytes:
     with open(small, "wb") as f:
-        f.write(b"perf_run payload\n".ljust(16384, b"."))
+        f.write(b"perf_run payload\n".ljust(a.small_bytes, b".")[:a.small_bytes])
+    for old in glob.glob(os.path.join(a.work, f"perf{a.mb}-*.torrent")):
+        os.remove(old)
     for old in glob.glob(os.path.join(a.work, f"perf{a.mb}-*.torrent")):
         os.remove(old)
 if not os.path.exists(tfile):

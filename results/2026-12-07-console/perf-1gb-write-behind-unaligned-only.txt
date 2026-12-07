@@ -1,0 +1,12 @@
+== v1, payload 17 bytes off (unaligned)
+RESULT: 1024 MB complete in 108 s: 9.91 MB/s average, 11.14 MB/s peak
+exit: ['exit: status 0']
+  median 10.57 max 11.15; disk thread write 54% read 44%, hashing 10%
+== v1, aligned
+RESULT: 1024 MB complete in 48 s: 22.25 MB/s average, 25.75 MB/s peak
+exit: ['exit: status 0']
+  median 25.50 max 26.12; disk thread write 58% read 37%, hashing 27%
+== hybrid
+RESULT: 1024 MB complete in 48 s: 22.22 MB/s average, 25.50 MB/s peak
+exit: ['exit: status 0']
+  median 16.17 max 25.58; disk thread write 58% read 37%, hashing 112%

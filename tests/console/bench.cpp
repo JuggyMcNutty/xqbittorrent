@@ -221,6 +221,43 @@ void bench_files()
 		report(std::format("file: 16 KiB writes 17 bytes off, split at {} bytes: {:.1f} MB/s", unit,
 			kBlocks * block.size() / secs_since(t) / 1e6));
 	}
+	// Growing a fresh file, as a download does (the passes above overwrite one): 16 KiB appends from 0 and from 17 bytes
+	// in, the 17-bytes-in data as 4 KiB-aligned writes (a 4 KiB unit, then the 12 KiB middle), and as 64 KiB aligned
+	// appends; 32 MiB each.
+	{
+		const char *grow = "hdd:/xqbt-bench-grow.bin";
+		constexpr int kGrowBlocks = 2048;
+		std::vector<char> b64(64 * 1024, 'z');
+		auto pass = [&](const char *name, auto &&body) {
+			::remove(grow);
+			const int g = ::open(grow, O_RDWR | O_CREAT | O_TRUNC, 0666);
+			const auto t0 = clock_type::now();
+			body(g);
+			::close(g);
+			report(std::format("file: growing a file, {}: {:.1f} MB/s", name, kGrowBlocks * block.size() / secs_since(t0) / 1e6));
+		};
+		pass("16 KiB appends, aligned", [&](int g) {
+			for (int i = 0; i < kGrowBlocks; i++)
+				xsdk64_pwrite(g, block.data(), block.size(), static_cast<int64_t>(i) * block.size());
+		});
+		pass("16 KiB appends, 17 bytes in", [&](int g) {
+			xsdk64_pwrite(g, block.data(), 17, 0);
+			for (int i = 0; i < kGrowBlocks; i++)
+				xsdk64_pwrite(g, block.data(), block.size(), static_cast<int64_t>(i) * block.size() + 17);
+		});
+		pass("4 KiB unit then 12 KiB middle, aligned", [&](int g) {
+			for (int i = 0; i < kGrowBlocks; i++) {
+				const int64_t o = static_cast<int64_t>(i) * block.size();
+				xsdk64_pwrite(g, block.data(), 4096, o);
+				xsdk64_pwrite(g, block.data(), 12288, o + 4096);
+			}
+		});
+		pass("64 KiB appends, aligned", [&](int g) {
+			for (int i = 0; i < kGrowBlocks / 4; i++)
+				xsdk64_pwrite(g, b64.data(), b64.size(), static_cast<int64_t>(i) * b64.size());
+		});
+		::remove(grow);
+	}
 	// Larger writes, aligned and 17 bytes off: what gathering a piece's blocks into one write would give.
 	for (const size_t size : { size_t{ 64 * 1024 }, size_t{ 256 * 1024 }, size_t{ 1024 * 1024 } }) {
 		std::vector<char> big(size, 'y');
