@@ -1,5 +1,35 @@
 # Architecture
 
+## Why a port
+
+qBittorrent is a Qt application, and there is no Qt for the console. Its engine, libtorrent-rasterbar, is portable C++
+on Boost.Asio, so xqbittorrent ports libtorrent ([libtorrent-xenon](https://github.com/JuggyMcNutty/libtorrent-xenon))
+and Boost.Asio ([boost-xenon](https://github.com/JuggyMcNutty/boost-xenon)) to
+[xsdk](https://github.com/xenosworks/xsdk) and puts a Qt-free application layer on top that mirrors qBittorrent's behaviour and its WebUI API. Upstream
+qBittorrent is the behaviour reference. The core is portable and also builds on Linux, where the unit and interop
+tests run in CI.
+
+## Layout
+
+```
+src/core/          session, torrents, categories/tags, preferences, RSS, torrent creator, filesystem rules
+src/api/           HTTP server and the WebUI API v2
+src/ui/            console UI
+src/compat/        POSIX gaps filled for Boost.Asio and libtorrent on xsdk
+src/platform/      xsdk (console) and posix (host) backends
+assets/webui/      VueTorrent, the WebUI the console serves, unmodified
+assets/qbt-webui/  qBittorrent's own WebUI, unmodified (the tests serve it)
+tests/unit/        host unit tests
+tests/interop/     against stock qbittorrent-nox, and the WebUIs in headless Chromium
+tests/console/     console titles (engine checks, bench, soak)
+tests/checks/      checks shared by the unit tests and the console test title
+tools/             xbdm.py (run titles on a console), hw_app.py and perf_run.py (drive the app on a console),
+                   ui_shots, soak, xqb-peer
+results/           logs from console runs
+```
+
+## Pieces
+
 ```
 +-----------------------------+   +--------------------------------+
 | Console UI (src/ui, ImGui)  |   | qBittorrent WebUI (stock)      |
