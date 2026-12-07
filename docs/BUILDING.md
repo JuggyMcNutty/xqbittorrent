@@ -31,8 +31,9 @@ scripts/build-xex.sh            # -> build-xsdk/xqbittorrent.xex
 This also builds `xqb-hello.xex`, `xqb-console-test.xex` (engine checks), `xqb-bench.xex` (timings) and
 `xqb-soak.xex` (load test); see
 [CONSOLE_TESTING.md](CONSOLE_TESTING.md). `scripts/package.sh` makes the release zip: the `.xex`, `webui/`
-and `cacert.pem`, which must sit together. Copy that folder to the console, for example over FTP to
-`hdd:\Apps\xqbittorrent\`, and launch it from the dashboard. The log is written beside it as `xqbittorrent.log`.
+(VueTorrent, its names over 42 bytes fitted to FATX) and `cacert.pem`, which must sit together. Copy that folder to
+the console, for example over FTP to `hdd:\Apps\xqbittorrent\`, and launch it from the dashboard. The log is
+written beside it as `xqbittorrent.log`.
 
 ## 4. Host build and tests
 

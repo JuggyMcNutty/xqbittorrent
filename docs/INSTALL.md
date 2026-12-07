@@ -1,7 +1,7 @@
 # xqbittorrent for the Xbox 360
 
 qBittorrent for the Xbox 360: a BitTorrent client for RGH/JTAG consoles, on the same engine as qBittorrent
-(libtorrent), with a controller UI and qBittorrent's WebUI. It's unofficial, and not affiliated with the qBittorrent
+(libtorrent), with a controller UI and a WebUI (VueTorrent). It's unofficial, and not affiliated with the qBittorrent
 project or Microsoft.
 
 ## Install

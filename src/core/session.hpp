@@ -101,6 +101,10 @@ struct PeerInfo {
 };
 
 // One torrent as the API and the UI see it: libtorrent's status plus qBittorrent's fields.
+struct SslParams {
+	std::string certificate, private_key, dh_params;
+};
+
 struct TorrentInfo {
 	std::string id; // qBittorrent's torrent ID: the truncated v2 info hash if there is one, else v1, as hex
 	std::string infohash_v1, infohash_v2;
@@ -205,6 +209,9 @@ public:
 	void set_sequential(const Ids &ids, bool on);
 	void toggle_first_last_piece(const Ids &ids);
 	void set_super_seeding(const Ids &ids, bool on);
+	// qBittorrent's per-torrent SSL parameters (torrents/SSLParameters, setSSLParameters), PEM text.
+	SslParams ssl_parameters(const std::string &id) const;
+	void set_ssl_parameters(const std::string &id, const SslParams &p);
 	void set_auto_tmm(const Ids &ids, bool on);
 	bool rename(const std::string &id, const std::string &name);
 	bool rename_file(const std::string &id, const std::string &old_path, const std::string &new_path,

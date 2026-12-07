@@ -39,7 +39,9 @@ struct Services {
 	rss::Manager *rss = nullptr;
 	TorrentCreator *creator = nullptr;
 	std::string data_dir;
-	std::string assets_dir; // has webui/public and webui/private
+	// has webui/ (the WebUI the app serves: VueTorrent on the console) and, in the source tree, qbt-webui/ (qBittorrent's
+	// own); each has public/ and, for qBittorrent's, private/
+	std::string assets_dir;
 };
 
 class WebUI {
@@ -62,6 +64,10 @@ private:
 	struct ApiCall;
 	struct SessionState;
 	http::Response serve_file(const http::Request &req, bool authed);
+	// Where the WebUI's files are, and whether it's qBittorrent's own (which gets its CSP and translation) or an
+	// alternative one such as VueTorrent (qBittorrent's "alternative WebUI": no CSP, files as they are).
+	std::string webui_root() const;
+	bool stock_webui() const;
 	http::Response api(const http::Request &req, const std::string &scope, const std::string &action,
 		SessionState *session);
 	std::string session_cookie_name() const;

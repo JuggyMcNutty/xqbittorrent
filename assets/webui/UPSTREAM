@@ -1,0 +1,5 @@
+VueTorrent v2.38.0 (https://github.com/VueTorrent/VueTorrent), GPL-3.0: its release build, unmodified.
+Release asset: https://github.com/VueTorrent/VueTorrent/releases/download/v2.38.0/vuetorrent.zip
+sha256 of the zip: 1582c4e671775dc1a99c14d84b83d04792f10a06a79708df588cdf736bcc9729
+Files whose names are over 42 bytes are stored on FATX under fs_rules' short form of the name
+(scripts/package.sh); src/api/webui.cpp serves them under their own names.

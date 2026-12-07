@@ -1,0 +1,20 @@
+== v1, payload 17 bytes off (unaligned), with 4 KiB write units
+RESULT: 1024 MB complete in 206 s: 5.20 MB/s average, 6.29 MB/s peak
+exit: ['exit: status 0']
+  median 5.38 max 6.39; disk thread writing 63%, 1.90 ms a block
+== app check (VueTorrent)
+PASS: the app started on the console and logged the WebUI's temporary password
+PASS: WebUI (VueTorrent) from a PC browser: logged in, dashboard shown (2.0 s from the first request)
+PASS: WebUI: the settings show the console's save path
+PASS: WebUI: no JavaScript errors
+PASS: API: app/version answers
+PASS: LAN download of 512 MB from a PC seeder: complete in 28 s (18.1 MB/s average, 25.4 MB/s peak)
+PASS: LAN torrent: every file complete, real names shown (payload.bin, small file.txt)
+PASS: LAN torrent: a recheck on the console finds it whole
+PASS: BT_backup on FATX holds the resume data: fc75f05d3b9aa353e64d7bf33fc.torrent, fc75f05d3b9aa353e64d7bf33fc.fastresume
+PASS: after a restart the LAN torrent is back from BT_backup, complete, in its category (state stalledUP)
+PASS: a skipped file: the wanted one completes; part file names fit FATX (none needed)
+PASS: deleting it with its files removes the part file, with no error
+PASS: torrents deleted with their files
+PASS: app/shutdown from the WebUI ends the title cleanly
+hw_app: 14 passed, 0 failed

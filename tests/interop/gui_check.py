@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The stock qBittorrent WebUI, served by xqbittorrent's host build, in headless Chromium (Playwright): login with the
+"""qBittorrent's own WebUI (assets/qbt-webui, set as the alternative WebUI), served by xqbittorrent's host build, in headless Chromium (Playwright): login with the
 password, the transfer list showing a torrent added through the API, its General and Content tabs, the Options dialog
 opening, and no JavaScript errors throughout.
 
@@ -46,7 +46,11 @@ def main():
     home = os.path.join(args.work, "home")
     os.makedirs(home)
     with open(os.path.join(home, "preferences.json"), "w") as f:
+        # qBittorrent's own WebUI (assets/qbt-webui), as an alternative WebUI: the app ships VueTorrent
+        # (tests/interop/vuetorrent_check.py checks that)
+        qbt_webui = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "qbt-webui")
         json.dump({"web_ui_port": port, "listen_port": free_port(), "dht": False, "lsd": False, "upnp": False,
+                   "alternative_webui_enabled": True, "alternative_webui_path": os.path.abspath(qbt_webui),
                    "save_path": os.path.join(args.work, "downloads")}, f)
     env = dict(os.environ, XQBITTORRENT_HOME=home)
     log = open(os.path.join(args.work, "xqb.log"), "w")

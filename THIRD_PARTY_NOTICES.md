@@ -5,7 +5,8 @@ grows as components are added.
 
 | Component | Use | Licence |
 |---|---|---|
-| [qBittorrent](https://github.com/qbittorrent/qBittorrent) release-5.3.1 | Behaviour reference; the WebUI (`assets/webui`, unmodified, with its vendored libraries — see their headers) | GPL-2.0-or-later with the OpenSSL exception (WebUI assets); vendored libraries MIT and others |
+| [qBittorrent](https://github.com/qbittorrent/qBittorrent) release-5.3.1 | Behaviour reference; its WebUI (`assets/qbt-webui`, unmodified, with its vendored libraries — see their headers), used by the tests | GPL-2.0-or-later with the OpenSSL exception (WebUI assets); vendored libraries MIT and others |
+| [VueTorrent](https://github.com/VueTorrent/VueTorrent) v2.38.0 | The WebUI the console serves (`assets/webui`, its release build, unmodified) | GPL-3.0 |
 | [libtorrent-rasterbar](https://github.com/arvidn/libtorrent) 2.0.16 via libtorrent-xenon | BitTorrent engine | BSD-3-Clause |
 | [Boost](https://www.boost.org) 1.90 via boost-xenon | Asio and the other libraries libtorrent uses | BSL-1.0 |
 | [xsdk](https://github.com/xenosworks/xsdk) | Toolchain, runtime and console library (`third_party/xsdk`) | MIT (some files BSD-3-Clause; see its THIRD_PARTY_NOTICES.md) |

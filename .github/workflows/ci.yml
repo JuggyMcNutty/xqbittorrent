@@ -63,20 +63,24 @@ jobs:
         run: tests/interop/run.py --qbt /tmp/x86_64-qbittorrent-nox --xqb build-host/xqb-peer --size 24 --fatx --work /tmp/xqb-interop-fatx
       - name: WebUI API v2 compared with stock qBittorrent's, call by call
         run: tests/interop/api_check.py --qbt /tmp/x86_64-qbittorrent-nox --xqb build-host/xqbittorrent
-      - name: Stock WebUI in headless Chromium
+      - name: qBittorrent's own WebUI (assets/qbt-webui) in headless Chromium
         run: |
           python3 -m pip install --quiet playwright
           python3 -m playwright install --with-deps chromium
           tests/interop/gui_check.py --xqb build-host/xqbittorrent --screenshot /tmp/xqb-gui.png
+      - name: VueTorrent (the WebUI the console ships) in headless Chromium, from the release zip's FATX names
+        run: tests/interop/vuetorrent_check.py --xqb build-host/xqbittorrent --screenshot /tmp/xqb-vuetorrent.png
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: webui-screenshot
-          path: /tmp/xqb-gui.png
+          path: |
+            /tmp/xqb-gui.png
+            /tmp/xqb-vuetorrent.png
           if-no-files-found: ignore
       - name: Logs
         if: failure()
-        run: tail -n 100 /tmp/xqb-interop*/qbt/qbt.log /tmp/xqb-api/ours/xqb.log /tmp/xqb-gui/xqb.log
+        run: tail -n 100 /tmp/xqb-interop*/qbt/qbt.log /tmp/xqb-api/ours/xqb.log /tmp/xqb-gui/xqb.log /tmp/xqb-vuetorrent/xqb.log
 
   xsdk:
     name: console build (.xex)

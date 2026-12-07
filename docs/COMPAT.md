@@ -39,17 +39,22 @@ lists what matches, what differs and why. "Checked" means a test in this reposit
 
 ## WebUI and API v2
 
-The stock WebUI is served unmodified from `webui/` beside the `.xex`, at `http://<console>:8080/`. Every `/api/v2`
-endpoint it calls is implemented; `tests/interop/api_check.py` makes the same calls of xqbittorrent and of stock
-qbittorrent-nox and compares the answers (status codes, content types, every JSON key and its type): 0 differences.
-`tests/interop/gui_check.py` logs in to the WebUI in headless Chromium, sees a torrent and its files, and opens the
-options. Both run in CI.
+The WebUI is [VueTorrent](https://github.com/VueTorrent/VueTorrent) (v2.38.0, its release build, unmodified), served
+from `webui/` beside the `.xex` at `http://<console>:8080/` the way qBittorrent serves an alternative WebUI (no content
+security policy; its files as they are). Of the 93 `/api/v2` endpoints it calls, every one is answered (search as an
+install with no plugins). `tests/interop/vuetorrent_check.py` logs in to it in headless Chromium from the release
+zip's layout, sees a torrent and its files, and opens the settings; `tools/hw_app.py` does the same against the
+console. qBittorrent's own WebUI (`assets/qbt-webui`) still works as the alternative WebUI: `tests/interop/gui_check.py`
+drives it. `tests/interop/api_check.py` makes the same API calls of xqbittorrent and of stock qbittorrent-nox and
+compares the answers (status codes, content types, every JSON key and its type): 0 differences. All run in CI.
 
 - Logins as qBittorrent's: the password stored as PBKDF2-SHA512 in qBittorrent's format; until one is set, a temporary
   one is made at each start and shown on the console's About screen (and in the log), as qBittorrent 4.6+ does.
 - `QBT_SID_<port>` cookie sessions, API keys (`Authorization: Bearer`), the host-header, CSRF and clickjacking
   protections, bans after failed logins.
-- The WebUI's text is English only (no translations ship).
+- VueTorrent ships its own translations; qBittorrent's own WebUI, when used, is English only.
+- Per-torrent SSL parameters (`torrents/SSLParameters`, `setSSLParameters`, qBittorrent 5.1) are kept in the resume
+  data as qBittorrent's `qBt-ssl*` keys.
 - `app/version` answers `v5.3.1` so clients that check versions (the *arr apps, nzb360) treat it as that qBittorrent;
   `app/buildInfo` says what it really is.
 - `torrents/fetchMetadata` (the add dialog's file list for a magnet link) answers "pending" without fetching:

@@ -233,6 +233,8 @@ struct Session::Torrent {
 	std::string stop_condition = "None";
 	std::string content_layout = "Original";
 	std::string comment;
+	// qBittorrent's per-torrent SSL parameters (PEM, for SSL torrents), kept in the resume data as qBt-ssl*.
+	std::string ssl_certificate, ssl_private_key, ssl_dh_params;
 	// For files the volume needed to store under another name: index -> the name to show (core/fs_rules).
 	std::map<int, std::string> display_names;
 	// Kept here rather than asked of libtorrent: torrent_handle's getters are synchronous calls into its network
@@ -736,6 +738,11 @@ void Session::write_resume(const std::string &id, const lt::add_torrent_params &
 	data["qBt-tags"] = tags;
 	data["qBt-name"] = t->name_override;
 	data["qBt-comment"] = t->comment;
+	if (!t->ssl_certificate.empty()) {
+		data["qBt-sslCertificate"] = t->ssl_certificate;
+		data["qBt-sslPrivateKey"] = t->ssl_private_key;
+		data["qBt-sslDhParams"] = t->ssl_dh_params;
+	}
 	data["qBt-seedStatus"] = t->has_finished ? 1 : 0;
 	data["qBt-contentLayout"] = t->content_layout;
 	data["qBt-firstLastPiecePriority"] = t->first_last_piece ? 1 : 0;
@@ -795,6 +802,9 @@ void Session::load_saved()
 			t->category = std::string(root.dict_find_string_value("qBt-category"));
 			t->name_override = std::string(root.dict_find_string_value("qBt-name"));
 			t->comment = std::string(root.dict_find_string_value("qBt-comment"));
+			t->ssl_certificate = std::string(root.dict_find_string_value("qBt-sslCertificate"));
+			t->ssl_private_key = std::string(root.dict_find_string_value("qBt-sslPrivateKey"));
+			t->ssl_dh_params = std::string(root.dict_find_string_value("qBt-sslDhParams"));
 			t->has_finished = root.dict_find_int_value("qBt-seedStatus") != 0;
 			t->first_last_piece = root.dict_find_int_value("qBt-firstLastPiecePriority") != 0;
 			t->ratio_limit = root.dict_find_int_value("qBt-ratioLimit", static_cast<int64_t>(kUseGlobalRatio * 1000)) / 1000.0;
@@ -834,6 +844,8 @@ void Session::load_saved()
 		}
 		t->handle = h;
 		t->status = h.status();
+		if (!t->ssl_certificate.empty())
+			h.set_ssl_certificate_buffer(t->ssl_certificate, t->ssl_private_key, t->ssl_dh_params);
 		std::lock_guard lock(mu_);
 		torrents_[id] = t;
 	}
@@ -2141,6 +2153,30 @@ void Session::set_super_seeding(const Ids &ids, bool on)
 			t->handle.unset_flags(lt::torrent_flags::super_seeding);
 		t->need_save = true;
 	}
+	touch();
+}
+
+SslParams Session::ssl_parameters(const std::string &id) const
+{
+	std::lock_guard lock(mu_);
+	auto it = torrents_.find(id);
+	if (it == torrents_.end())
+		return {};
+	return { it->second->ssl_certificate, it->second->ssl_private_key, it->second->ssl_dh_params };
+}
+
+// qBittorrent's TorrentImpl::setSSLParameters: applied to libtorrent and kept in the resume data. The caller checks the
+// PEM first (WebUI's torrents/setSSLParameters).
+void Session::set_ssl_parameters(const std::string &id, const SslParams &p)
+{
+	auto t = find(id);
+	if (!t)
+		return;
+	t->ssl_certificate = p.certificate;
+	t->ssl_private_key = p.private_key;
+	t->ssl_dh_params = p.dh_params;
+	t->handle.set_ssl_certificate_buffer(p.certificate, p.private_key, p.dh_params);
+	t->need_save = true;
 	touch();
 }
 

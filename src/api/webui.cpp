@@ -23,12 +23,14 @@
 
 #include <wolfssl/wolfcrypt/settings.h>
 #include <wolfssl/version.h>
+#include <wolfssl/wolfcrypt/asn_public.h>
 #include <wolfssl/wolfcrypt/coding.h>
 #include <wolfssl/wolfcrypt/hash.h>
 #include <wolfssl/wolfcrypt/pwdbased.h>
 #include <wolfssl/wolfcrypt/random.h>
 
 #include "core/creator.hpp"
+#include "core/fs_rules.hpp"
 #include "core/preferences.hpp"
 #include "core/rss.hpp"
 #include "core/session.hpp"
@@ -98,6 +100,18 @@ bool pbkdf2(const std::string &password, const std::vector<uint8_t> &salt, uint8
 {
 	return wc_PBKDF2(out, reinterpret_cast<const byte *>(password.data()), static_cast<int>(password.size()),
 			   salt.data(), static_cast<int>(salt.size()), 100000, 64, WC_SHA512) == 0;
+}
+
+// Whether pem holds a PEM block of the type (a certificate, a private key) that wolfCrypt can read.
+bool pem_parses(const std::string &pem, int type)
+{
+	DerBuffer *der = nullptr;
+	int format = 0;
+	const int r = wc_PemToDer(reinterpret_cast<const unsigned char *>(pem.data()), static_cast<long>(pem.size()), type, &der,
+		nullptr, nullptr, &format);
+	if (der)
+		wc_FreeDer(&der);
+	return r == 0;
 }
 
 } // namespace
@@ -241,7 +255,8 @@ std::string mime_type(const std::string &path)
 		{ ".js", "text/javascript" }, { ".mjs", "text/javascript" }, { ".css", "text/css" }, { ".json", "application/json" },
 		{ ".png", "image/png" }, { ".gif", "image/gif" }, { ".svg", "image/svg+xml" }, { ".ico", "image/x-icon" },
 		{ ".webp", "image/webp" }, { ".jpg", "image/jpeg" }, { ".txt", "text/plain" }, { ".woff", "font/woff" },
-		{ ".woff2", "font/woff2" } };
+		{ ".woff2", "font/woff2" }, { ".ttf", "font/ttf" }, { ".eot", "application/vnd.ms-fontobject" },
+		{ ".webmanifest", "application/manifest+json" }, { ".wasm", "application/wasm" } };
 	const auto dot = path.rfind('.');
 	if (dot != std::string::npos)
 		if (auto it = types.find(lower(path.substr(dot))); it != types.end())
@@ -260,19 +275,26 @@ std::string caching(const std::string &type)
 	return "no-store";
 }
 
-// The headers qBittorrent sends on every response (WebApplication::processRequest).
-void add_security_headers(Response &r, const Preferences &prefs)
+// The headers qBittorrent sends on every response (WebApplication::configure): Cross-Origin-Opener-Policy,
+// Referrer-Policy and the content security policy only with its own WebUI, not an alternative one.
+void add_security_headers(Response &r, const Preferences &prefs, bool stock_ui)
 {
 	r.set("X-XSS-Protection", "1; mode=block");
 	r.set("X-Content-Type-Options", "nosniff");
-	r.set("Cross-Origin-Opener-Policy", "same-origin");
-	r.set("Referrer-Policy", "same-origin");
-	if (prefs.value<bool>("web_ui_clickjacking_protection_enabled"))
+	const bool clickjacking = prefs.value<bool>("web_ui_clickjacking_protection_enabled");
+	if (stock_ui) {
+		r.set("Cross-Origin-Opener-Policy", "same-origin");
+		r.set("Referrer-Policy", "same-origin");
+	}
+	if (clickjacking)
 		r.set("X-Frame-Options", "SAMEORIGIN");
-	r.set("Content-Security-Policy",
-		std::string("default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self' "
-					"'unsafe-inline'; object-src 'none'; form-action 'self'; frame-src 'self' blob:;") +
-			(prefs.value<bool>("web_ui_clickjacking_protection_enabled") ? " frame-ancestors 'self';" : ""));
+	std::string csp = stock_ui ? "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src "
+								 "'self' 'unsafe-inline'; object-src 'none'; form-action 'self'; frame-src 'self' blob:;"
+							   : "";
+	if (clickjacking)
+		csp += std::string(csp.empty() ? "" : " ") + "frame-ancestors 'self';";
+	if (!csp.empty())
+		r.set("Content-Security-Policy", csp);
 }
 
 // application/x-www-form-urlencoded and multipart/form-data bodies.
@@ -633,7 +655,7 @@ Response WebUI::handle(const Request &req)
 				allowed = true;
 		if (!allowed) {
 			r = error_response(401, "Unauthorized");
-			add_security_headers(r, *svc_.prefs);
+			add_security_headers(r, *svc_.prefs, stock_webui());
 			return r;
 		}
 	}
@@ -663,7 +685,7 @@ Response WebUI::handle(const Request &req)
 				origin_host = origin_host.substr(0, origin_host.find('/'));
 				if (lower(origin_host) != lower(host)) {
 					r = error_response(401, "Unauthorized");
-					add_security_headers(r, *svc_.prefs);
+					add_security_headers(r, *svc_.prefs, stock_webui());
 					return r;
 				}
 			}
@@ -682,7 +704,7 @@ Response WebUI::handle(const Request &req)
 	} else {
 		r = serve_file(req, authed);
 	}
-	add_security_headers(r, *svc_.prefs);
+	add_security_headers(r, *svc_.prefs, stock_webui());
 	return r;
 }
 
@@ -698,16 +720,26 @@ Response WebUI::serve_file(const Request &req, bool authed)
 			return error_response(400, "Bad Request");
 	if (path == "/" || path.empty())
 		path = "/index.html";
-	std::string root = svc_.assets_dir + "/webui";
-	if (svc_.prefs->value<bool>("alternative_webui_enabled") && !svc_.prefs->value<std::string>("alternative_webui_path").empty())
-		root = svc_.prefs->value<std::string>("alternative_webui_path");
-	std::string local = root + (authed ? "/private" : "/public") + path;
-	std::error_code ec;
-	if (!stdfs::is_regular_file(local, ec) && authed)
-		local = root + "/public" + path;
-	if (!stdfs::is_regular_file(local, ec))
+	const std::string root = webui_root();
+	const bool stock = stock_webui();
+	// A name the volume can't hold is stored under fs_rules' short form of it (scripts/package.sh does the same), so
+	// look for that when the name itself isn't there: VueTorrent's font files run to 45 bytes, FATX holds 42.
+	auto find = [](const std::string &dir, const std::string &rel) -> std::string {
+		std::error_code e;
+		const std::string direct = dir + rel;
+		if (stdfs::is_regular_file(direct, e))
+			return direct;
+		// rel starts with '/', which fit_path would drop with the empty first part
+		const std::string fitted = dir + "/" + fs::fit_path(std::string_view(rel).substr(1), fs::rules_named("fatx"));
+		return stdfs::is_regular_file(fitted, e) ? fitted : std::string();
+	};
+	std::string local = authed ? find(root + "/private", path) : std::string();
+	if (local.empty())
+		local = find(root + "/public", path);
+	if (local.empty())
 		return error_response(404, "Not Found");
-	const std::string type = mime_type(local);
+	// the type from the name asked for (a fitted name keeps its extension, but take no chances)
+	const std::string type = mime_type(path);
 	std::string body;
 	{
 		std::lock_guard lock(mu_);
@@ -719,7 +751,7 @@ Response WebUI::serve_file(const Request &req, bool authed)
 		std::stringstream ss;
 		ss << in.rdbuf();
 		body = ss.str();
-		if (translatable(type)) {
+		if (stock && translatable(type)) {
 			// WebApplication::translateDocument: no translations ship here, so each QBT_TR(text)QBT_TR[CONTEXT=x]
 			// becomes its source text (with " as &#34;).
 			const std::string locale = svc_.prefs->value<std::string>("locale");
@@ -767,6 +799,21 @@ Response WebUI::serve_file(const Request &req, bool authed)
 	r.set("Content-Type", type + (translatable(type) ? "; charset=UTF-8" : ""));
 	r.set("Cache-Control", caching(type));
 	return r;
+}
+
+// qBittorrent's alternative WebUI when it's set, else what ships beside the .xex (webui/).
+std::string WebUI::webui_root() const
+{
+	if (svc_.prefs->value<bool>("alternative_webui_enabled") && !svc_.prefs->value<std::string>("alternative_webui_path").empty())
+		return svc_.prefs->value<std::string>("alternative_webui_path");
+	return svc_.assets_dir + "/webui";
+}
+
+// qBittorrent's own WebUI has a private/ folder (its pages after login); VueTorrent and the other alternatives don't.
+bool WebUI::stock_webui() const
+{
+	std::error_code ec;
+	return stdfs::is_directory(webui_root() + "/private", ec);
 }
 
 Response WebUI::api(const Request &req, const std::string &scope, const std::string &action, SessionState *session)
@@ -1300,6 +1347,22 @@ Response WebUI::torrents(ApiCall &c)
 				{ "num_peers", tr.num_peers < 0 ? -1 : tr.num_peers }, { "num_seeds", tr.num_seeds },
 				{ "num_leeches", tr.num_leeches }, { "num_downloaded", tr.num_downloaded } });
 		return ok_json(arr);
+	}
+	// qBittorrent 5.1's per-torrent SSL parameters (TorrentsController::SSLParametersAction / setSSLParametersAction)
+	if (a == "SSLParameters") {
+		const TorrentInfo t = require_torrent();
+		const SslParams p = s.ssl_parameters(t.id);
+		return ok_json({ { "ssl_certificate", p.certificate }, { "ssl_private_key", p.private_key },
+			{ "ssl_dh_params", p.dh_params } });
+	}
+	if (a == "setSSLParameters") {
+		const TorrentInfo t = require_torrent();
+		SslParams p{ c.need("ssl_certificate"), c.need("ssl_private_key"), c.need("ssl_dh_params") };
+		// as SSLParameters::isValid: a certificate and a key that parse, and DH parameters given
+		if (!pem_parses(p.certificate, CERT_TYPE) || !pem_parses(p.private_key, PRIVATEKEY_TYPE) || p.dh_params.empty())
+			fail(400, "Bad Request");
+		s.set_ssl_parameters(t.id, p);
+		return ok_text();
 	}
 	if (a == "webseeds") {
 		const TorrentInfo t = require_torrent();

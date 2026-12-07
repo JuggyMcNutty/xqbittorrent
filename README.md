@@ -2,7 +2,8 @@
 
 **qBittorrent for the Xbox 360.** xqbittorrent is a native homebrew title (`.xex`) for RGH/JTAG consoles: a full
 BitTorrent client on the same engine as [qBittorrent](https://www.qbittorrent.org) (libtorrent-rasterbar), with a
-controller-friendly console UI and qBittorrent's own WebUI served from the console.
+controller-friendly console UI and a WebUI served from the console
+([VueTorrent](https://github.com/VueTorrent/VueTorrent), on qBittorrent's API).
 
 > **Unofficial.** xqbittorrent is an independent port. It is not affiliated with or endorsed by the qBittorrent
 > project, and not affiliated with or endorsed by Microsoft. Xbox and Xbox 360 are trademarks of Microsoft.
@@ -13,7 +14,7 @@ controller-friendly console UI and qBittorrent's own WebUI served from the conso
 
 **Alpha.** The engine runs on a real console: on a JTAG Jasper (kernel 17559), libtorrent seeds and downloads over
 loopback to the internal HDD (a 2.3 GB torrent with one file past 2 GiB, byte for byte), and TLS reaches HTTPS
-trackers with verified certificates. The app runs there too: the stock WebUI from a PC, downloads from a LAN seeder and
+trackers with verified certificates. The app runs there too: the WebUI from a PC, downloads from a LAN seeder and
 from real internet peers (a Debian ISO through the DHT), restarts from `BT_backup`, the controller UI on a TV. Everything is also tested on Linux in CI against stock qBittorrent.
 [docs/CONSOLE_TESTING.md](docs/CONSOLE_TESTING.md) has the hardware results and what's left; [docs/COMPAT.md](docs/COMPAT.md)
 what matches qBittorrent.
@@ -27,7 +28,7 @@ what matches qBittorrent.
 | Downloading/seeding with stock qBittorrent 5.3.1, both directions, FATX names | CI (`tests/interop/run.py`) |
 | qBittorrent's model: states, BT_backup, categories, tags, queueing, limits, share limits, watched folders | done; unit tests |
 | RSS with qBittorrent's auto-download rules; torrent creator | done; unit tests |
-| Stock WebUI + API v2 (0 differences from stock qbittorrent-nox, call by call) | CI (`api_check.py`, `gui_check.py` in Chromium) |
+| WebUI API v2 (0 differences from stock qbittorrent-nox, call by call); VueTorrent and qBittorrent's own WebUI | CI (`api_check.py`; `vuetorrent_check.py`, `gui_check.py` in Chromium) |
 | Recovery after power loss (SIGKILL mid-download, three times) | CI (`crash_check.py`) |
 | Controller UI at 720p | done; rendered and driven by a simulated gamepad in CI; not yet seen on a TV |
 | On a real console | engine checks, WebUI from a PC, LAN and internet downloads, restart, soak, controller UI on a TV ([list](docs/CONSOLE_TESTING.md)) |
@@ -38,7 +39,7 @@ what matches qBittorrent.
 - qBittorrent's organisation: categories, tags, queueing, speed and share-ratio limits, watch folders
 - RSS feeds with qBittorrent's auto-download rules; a torrent creator
 - A 10-foot console UI driven by the controller (720p)
-- qBittorrent's stock WebUI and its `/api/v2` at `http://<xbox-ip>:8080`, so browsers and remote apps work
+- qBittorrent's `/api/v2` at `http://<xbox-ip>:8080`, with VueTorrent as the WebUI, so browsers and remote apps work
 - Storage on the internal HDD (FATX), USB drives (FAT32) and exFAT volumes
 
 ## How it works
@@ -56,7 +57,7 @@ The core is portable and also builds on Linux, where the unit and interop tests 
   starts it, Y has the rest (delete, recheck, category, tags, move, limits). START opens the menu: add a `.torrent` from
   a drive, type a magnet link with the on-screen keyboard, RSS, create a torrent, settings, and About, which shows the
   WebUI's address, a QR code for it, and the login.
-- **From a PC or phone:** the WebUI at `http://<xbox-ip>:8080/`, as qBittorrent's. Apps that talk to qBittorrent
+- **From a PC or phone:** the WebUI (VueTorrent) at `http://<xbox-ip>:8080/`. Apps that talk to qBittorrent
   (nzb360, qBitController, Sonarr/Radarr) connect the same way.
 - **Watched folder:** drop `.torrent` files in it (over FTP, say) and they're added.
 
@@ -95,7 +96,8 @@ src/api/       HTTP server and the WebUI API v2
 src/ui/        console UI
 src/compat/    POSIX gaps filled for Boost.Asio and libtorrent on xsdk
 src/platform/  xsdk (console) and posix (host) backends
-assets/webui/  qBittorrent's WebUI, unmodified
+assets/webui/  VueTorrent, the WebUI the console serves, unmodified
+assets/qbt-webui/  qBittorrent's own WebUI, unmodified (the tests serve it)
 tests/unit/    host unit tests      tests/interop/  against stock qbittorrent-nox      tests/console/  console titles
 tests/checks/  checks shared by the unit tests and the console test title
 tools/         xbdm.py (run titles on a console), ui_shots, soak, xqb-peer

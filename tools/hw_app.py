@@ -127,7 +127,7 @@ def main():
         except OSError:
             time.sleep(1)
 
-    # 1. The stock WebUI in a browser on the PC.
+    # 1. The WebUI (VueTorrent) in a browser on the PC.
     from playwright.sync_api import sync_playwright
     errors = []
     with sync_playwright() as pw:
@@ -137,21 +137,26 @@ def main():
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         t0 = time.time()
         page.goto(BASE + "/", timeout=60000)
-        page.fill("#username", "admin")
-        page.fill("#password", password)
-        page.click("#loginButton")
-        page.wait_for_selector("#torrentsTableDiv", timeout=60000)
-        say(True, f"WebUI from a PC browser: logged in, transfer list shown ({time.time() - t0:.1f} s from the first request)")
+        page.wait_for_selector("input#username", timeout=60000)
+        page.fill("input#username", "admin")
+        page.fill("input#password", password)
+        page.keyboard.press("Enter")
+        page.wait_for_url(lambda u: "login" not in u, timeout=60000)
+        page.wait_for_selector("text=VueTorrent", timeout=60000)
+        say(True, f"WebUI (VueTorrent) from a PC browser: logged in, dashboard shown ({time.time() - t0:.1f} s from the first request)")
         page.screenshot(path=os.path.join(a.work, "webui-empty.png"))
-        page.click("#preferencesButton")
-        page.wait_for_selector("#savepath_text", state="attached", timeout=30000)
-        page.wait_for_function("document.getElementById(\"savepath_text\").value.length > 0", timeout=30000)
-        say("hdd:" in page.input_value("#savepath_text"), "WebUI: the Options dialog opens with the console's save path")
+        page.goto(BASE + "/#/settings", timeout=60000)
+        page.wait_for_selector("text=Downloads", timeout=60000)
+        page.get_by_text("Downloads", exact=True).first.click()
+        found = False
+        for _ in range(60):
+            if "hdd:" in page.content():
+                found = True
+                break
+            time.sleep(0.5)
+        say(found, "WebUI: the settings show the console's save path")
         browser.close()
-    # Chromium logs that it ignored the Cross-Origin-Opener-Policy header on plain http to a LAN address; stock
-    # qBittorrent sends the same header, so the WebUI shows the same warning from it.
-    real = [e for e in errors if "favicon" not in e and "Failed to load resource" not in e
-            and "Cross-Origin-Opener-Policy header has been ignored" not in e]
+    real = [e for e in errors if "favicon" not in e and "Failed to load resource" not in e]
     say(not real, "WebUI: no JavaScript errors" + (": " + "; ".join(e[:120] for e in real[:3]) if real else ""))
     api = Api(password)
     say(api.get("app/version").startswith("v"), "API: app/version answers")
