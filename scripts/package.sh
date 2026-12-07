@@ -7,6 +7,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="${BUILD:-$ROOT/build-xsdk}"
 VERSION="${1:-$(git -C "$ROOT" describe --tags --always)}"
 OUT="${OUT:-$ROOT/dist}"
+mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)" # absolute: the zip is written from inside the staging folder
 STAGE="$OUT/stage/xqbittorrent"
 rm -rf "$OUT/stage"
 mkdir -p "$STAGE"
